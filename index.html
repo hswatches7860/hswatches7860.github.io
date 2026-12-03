@@ -9,16 +9,16 @@ body{font-family:Arial,sans-serif;margin:0;background:#f5f5f5}
 header{background:#111;color:#fff;padding:20px;text-align:center}
 header h1{margin:0;font-size:32px;letter-spacing:2px}
 header p{color:#d4af37;margin:5px 0 0}
-.nav{display:flex;justify-content:center;gap:10px;background:#222;padding:10px;position:sticky;top:0;z-index:100}
+.nav{display:flex;justify-content:center;gap:10px;background:#222;padding:10px;position:sticky;top:0;z-index:100;flex-wrap:wrap}
 .nav button{background:#fff;border:none;padding:10px 20px;border-radius:20px;cursor:pointer;font-weight:bold}
 .nav button.active{background:#d4af37}
-.cover{width:100%;height:220px;object-fit:cover;display:block}
+.cover{width:100%;height:220px;object-fit:cover;display:block;cursor:pointer}
 .cover-text{text-align:center;background:#111;color:#fff;padding:10px;font-size:16px;font-weight:bold}
 .cover-text span{color:#d4af37}
 .container{padding:15px;max-width:1000px;margin:auto}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:15px}
 .card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.1);text-align:center;padding-bottom:15px;position:relative}
-.card img.main-img{width:100%;height:220px;object-fit:cover}
+.card img.main-img{width:100%;height:220px;object-fit:cover;cursor:zoom-in}
 .discount-badge{position:absolute;top:10px;left:10px;background:red;color:#fff;padding:5px 10px;border-radius:20px;font-weight:bold;font-size:13px}
 .thumbs{display:flex;justify-content:center;gap:5px;margin-top:8px;flex-wrap:wrap}
 .thumbs img{width:45px;height:45px;object-fit:cover;border-radius:6px;cursor:pointer;border:2px solid #eee}
@@ -31,6 +31,8 @@ header p{color:#d4af37;margin:5px 0 0}
 .btn-gold{background:#d4af37;color:#111}
 .btn-small{padding:8px 12px;font-size:13px}
 .btn-big{width:100%;padding:14px;font-size:16px}
+.btn-blue{background:#007bff}
+.btn-green{background:#28a745}
 .admin-btn{position:fixed;bottom:15px;right:15px;background:#111;color:#fff;border:none;padding:10px 16px;border-radius:20px;cursor:pointer;z-index:99}
 .cart-btn{position:fixed;bottom:15px;left:15px;background:#d4af37;color:#111;border:none;padding:12px 18px;border-radius:20px;cursor:pointer;font-weight:bold;z-index:99}
 #adminPanel,#cartPanel,#orderPage{display:none;background:#fff;padding:20px;border-radius:12px;margin-top:20px}
@@ -42,6 +44,10 @@ footer a{color:#d4af37;text-decoration:none;font-weight:bold}
 .payment-box{background:#fff8dc;padding:12px;border-radius:10px;margin:10px 0;border:1px dashed #d4af37}
 .order-success{background:#e8ffe8;padding:20px;border-radius:12px;text-align:center;border:2px solid green;display:none}
 label{font-weight:bold;font-size:14px}
+.admin-row{display:flex;justify-content:space-between;align-items:center;padding:10px;border-bottom:1px solid #eee;flex-wrap:wrap;gap:8px}
+.fullscreen{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.95);display:none;justify-content:center;align-items:center;z-index:999;flex-direction:column}
+.fullscreen img{max-width:95%;max-height:85%;border-radius:10px;object-fit:contain}
+.fullscreen button{background:#fff;border:none;padding:10px 20px;border-radius:20px;margin-top:15px;cursor:pointer;font-weight:bold}
 </style>
 </head>
 <body>
@@ -52,32 +58,40 @@ label{font-weight:bold;font-size:14px}
 </header>
 
 <div class="nav">
-<button id="btnHome" class="active" onclick="showPage('home')">🏠 Home</button>
-<button id="btnOrder" onclick="showPage('order')">📝 Order Now</button>
-<button onclick="openCart()">🛒 Cart (<span id="cartCount">0</span>)</button>
+<button id="btnHome" class="active" onclick="showPage('home')">Home</button>
+<button id="btnOrder" onclick="showPage('order')">Order Now</button>
+<button onclick="openCart()">Cart (<span id="cartCount">0</span>)</button>
 </div>
 
 <div id="homePage">
-<img class="cover" src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=1000" id="coverImg">
-<div class="cover-text">🔥 BIG SALE - Cash On Delivery Available All Pakistan 🔥</div>
+<img class="cover" src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=1000" id="coverImg" onclick="openFullscreen(this.src)">
+<div class="cover-text">BIG SALE - Cash On Delivery Available All Over Pakistan</div>
 <div class="container">
 <div style="text-align:center;margin:10px 0">
 <button class="btn" onclick="showAll()">All Watches</button>
-<button class="btn btn-gold" onclick="showPage('order')">Direct Order Karein</button>
+<button class="btn btn-gold" onclick="showPage('order')">Order Directly</button>
 <button class="btn" onclick="sendEmail()">Email Us</button>
 </div>
 <div class="grid" id="watchList"></div>
 
 <div id="cartPanel">
-<h2>🛒 Your Cart</h2>
+<h2>Your Cart</h2>
 <div id="cartItems"></div>
 <h3 id="cartTotal"></h3>
-<button class="btn btn-gold btn-big" onclick="goToOrderFromCart()">Checkout - Order Form Bharein ➡️</button>
+<button class="btn btn-gold btn-big" onclick="goToOrderFromCart()">Checkout - Fill Order Form</button>
 <button class="btn" onclick="closeCart()">Close Cart</button>
 </div>
 
 <div id="adminPanel">
-<h2>Admin Panel - Add Watch</h2>
+<h2>Admin Panel</h2>
+<div style="background:#f8f8f8;padding:12px;border-radius:10px">
+<h3>Change Password</h3>
+<label>Current Password</label><input id="oldPass" type="password" placeholder="Enter Current Password">
+<label>New Password</label><input id="newPass" type="password" placeholder="Enter New Password">
+<button class="btn btn-blue" onclick="changePassword()">Change Password</button>
+</div>
+<hr>
+<h2 id="formTitle">Add New Watch</h2>
 <label>Watch Name</label><input id="wName" placeholder="Enter Watch Name">
 <label>Old Price (Rs)</label><input id="wOld" placeholder="e.g 6500" type="number">
 <label>New Price (Rs)</label><input id="wPrice" placeholder="e.g 4500" type="number">
@@ -87,11 +101,12 @@ label{font-weight:bold;font-size:14px}
 <label>Photo 3 Link</label><input id="wImg3" placeholder="Paste Photo 3 Link">
 <label>Photo 4 Link</label><input id="wImg4" placeholder="Paste Photo 4 Link">
 <label>Photo 5 Link</label><input id="wImg5" placeholder="Paste Photo 5 Link">
-<button class="btn btn-gold" onclick="addWatch()">Add Watch</button>
+<button class="btn btn-gold" id="saveBtn" onclick="saveWatch()">Add Watch</button>
+<button class="btn" id="cancelEditBtn" onclick="cancelEdit()" style="display:none">Cancel Edit</button>
 <button class="btn" onclick="updateCover()">Update Cover Photo Only</button>
 <button class="btn" onclick="closeAdmin()">Close</button>
 <div id="adminList" style="margin-top:15px"></div>
-<h3 style="margin-top:20px">📦 Received Orders (Website se)</h3>
+<h3 style="margin-top:20px">Received Orders (From Website)</h3>
 <div id="ordersList"></div>
 <button class="btn" onclick="clearOrders()" style="background:red">Clear All Orders</button>
 </div>
@@ -100,50 +115,54 @@ label{font-weight:bold;font-size:14px}
 
 <div class="container">
 <div id="orderPage">
-<h2 style="text-align:center">📝 Direct Order Form - H.S Watches</h2>
-<p style="text-align:center;color:#666">Form bharein, Order Confirm ho jaye ga. Hum aap se WhatsApp pe rabta karen ge.</p>
+<h2 style="text-align:center">Direct Order Form - H.S Watches</h2>
+<p style="text-align:center;color:#666">Fill the form, your order will be confirmed. We will contact you on WhatsApp.</p>
 
 <div class="order-success" id="orderSuccess">
-<h2>✅ Order Received!</h2>
-<p>Shukriya! Aapka order mil gaya hai.</p>
+<h2>Order Received!</h2>
+<p>Thank You! Your order has been received.</p>
 <p id="orderIdText"></p>
-<p>Hum jald aapko <b>03137336339</b> se WhatsApp / Call pe confirm karen ge.</p>
+<p>We will confirm you soon from <b>03137336339</b> via WhatsApp / Call.</p>
 <button class="btn btn-gold" onclick="showPage('home')">Continue Shopping</button>
 </div>
 
 <div id="orderFormBox">
-<label>1. Watch Select Karein *</label>
+<label>1. Select Watch *</label>
 <select id="oWatch"></select>
 <label>2. Quantity *</label>
 <select id="oQty"><option value="1">1 Piece</option><option value="2">2 Pieces</option><option value="3">3 Pieces</option><option value="4">4 Pieces</option><option value="5">5 Pieces</option></select>
 <div id="oPriceShow" style="font-weight:bold;color:#b8860b;margin:5px 0"></div>
-
-<label>3. Aapka Full Name *</label>
+<label>3. Your Full Name *</label>
 <input id="oName" placeholder="e.g Ali Khan">
 <label>4. Phone / WhatsApp Number *</label>
 <input id="oPhone" placeholder="03xx-xxxxxxx" type="tel">
 <label>5. Full Address *</label>
-<textarea id="oAddress" placeholder="House, Street, Mohalla"></textarea>
+<textarea id="oAddress" placeholder="House, Street, Area"></textarea>
 <label>6. City *</label>
 <select id="oCity">
-<option value="">City Select Karein</option>
+<option value="">Select City</option>
 <option>Faisalabad</option><option>Lahore</option><option>Karachi</option><option>Islamabad</option><option>Rawalpindi</option><option>Multan</option><option>Hyderabad</option><option>Peshawar</option><option>Quetta</option><option>Other</option>
 </select>
 <label>7. Payment Method *</label>
 <div class="payment-box">
-<label><input type="radio" name="oPay" value="Cash on Delivery" checked style="width:auto"> 💵 Cash on Delivery (COD) - Ghar pe paise den</label><br><br>
-<label><input type="radio" name="oPay" value="JazzCash" style="width:auto"> 📱 JazzCash - 03137336339 (H.S Watches)</label>
-<p id="jazzInfo2" style="display:none;color:green;font-size:13px">JazzCash pe payment bhej ke screenshot WhatsApp 03137336339 pe bhejen.</p>
+<label><input type="radio" name="oPay" value="Cash on Delivery" checked style="width:auto"> Cash on Delivery (COD) - Pay at Home</label><br><br>
+<label><input type="radio" name="oPay" value="JazzCash" style="width:auto"> JazzCash - 03137336339 (H.S Watches)</label>
+<p id="jazzInfo2" style="display:none;color:green;font-size:13px">Send payment on JazzCash and send screenshot on WhatsApp 03137336339.</p>
 <label style="margin-top:10px;display:block">Order Note (Optional)</label>
-<input id="oNote" placeholder="e.g Jaldi bhejna, Gift packing karna">
+<input id="oNote" placeholder="e.g Send fast, Gift packing">
 </div>
-<button class="btn btn-gold btn-big" onclick="placeDirectOrder()">✅ Confirm Order - Place Order</button>
-<p style="text-align:center;font-size:13px;color:#888">Cash on Delivery All Pakistan | Delivery 2-4 Days</p>
+<button class="btn btn-gold btn-big" onclick="placeDirectOrder()">Confirm Order - Place Order</button>
+<p style="text-align:center;font-size:13px;color:#888">Cash on Delivery All Over Pakistan | Delivery 2-4 Days</p>
 </div>
 </div>
 </div>
 
-<footer>© 2026 H.S Watches | Faisalabad, Pakistan<br> Gmail: <a href="mailto:hswatches7860@gmail.com">hswatches7860@gmail.com</a><br> JazzCash: 03137336339 | Cash on Delivery Available</footer>
+<div class="fullscreen" id="fullscreenBox">
+<img id="fullscreenImg" src="">
+<button onclick="closeFullscreen()">Close</button>
+</div>
+
+<footer>© 2026 H.S Watches | Faisalabad, Pakistan<br> Email: <a href="mailto:hswatches7860@gmail.com">hswatches7860@gmail.com</a><br> JazzCash: 03137336339 | Cash on Delivery Available</footer>
 <button class="admin-btn" onclick="openAdmin()">Admin</button>
 
 <script>
@@ -157,9 +176,14 @@ let cart = JSON.parse(localStorage.getItem('hs_cart')) || [];
 let allOrders = JSON.parse(localStorage.getItem('hs_orders')) || [];
 let coverPhoto = localStorage.getItem('hs_cover') || "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=1000";
 let selectedWatchIndex = 0;
+let editIndex = -1;
+let adminPass = localStorage.getItem('hs_admin_pass') || "1234";
 
 function getImgs(w){ if(w.imgs) return w.imgs; if(w.img) return [w.img]; return ["https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500"]; }
 function calcDisc(oldP,newP){ if(!oldP||oldP<=newP) return 0; return Math.round(((oldP-newP)/oldP)*100); }
+function openFullscreen(src){ document.getElementById('fullscreenImg').src=src; document.getElementById('fullscreenBox').style.display='flex'; }
+function closeFullscreen(){ document.getElementById('fullscreenBox').style.display='none'; }
+document.getElementById('fullscreenBox').addEventListener('click',function(e){ if(e.target.id=='fullscreenBox') closeFullscreen(); });
 
 function showPage(p){
 document.getElementById('homePage').style.display = p=='home'?'block':'none';
@@ -169,7 +193,6 @@ document.getElementById('btnOrder').classList.toggle('active',p=='order');
 fillOrderDropdown();
 window.scrollTo(0,0);
 }
-
 function display(){
 document.getElementById('coverImg').src=coverPhoto;
 let html="";
@@ -180,39 +203,68 @@ let thumbs=imgs.map((im,j)=>`<img src="${im}" class="${j==0?'active':''}" onclic
 let oldHtml=w.oldPrice?`<div class="old-price">Rs ${w.oldPrice}</div>`:"";
 let saveHtml=disc>0?`<div class="save">You Save Rs ${w.oldPrice-w.price} (${disc}% OFF)</div>`:"";
 let badge=disc>0?`<div class="discount-badge">-${disc}% OFF</div>`:"";
-html+=`<div class="card">${badge}<img id="main-${i}" src="${imgs[0]}" class="main-img"><div class="thumbs">${thumbs}</div><h3>${w.name}</h3>${oldHtml}<div class="price">Rs ${w.price}</div>${saveHtml}<br><button class="btn btn-gold btn-small" onclick="addToCart(${i})">Add to Cart</button> <button class="btn btn-small" onclick="orderThis(${i})">Order Now</button></div>`;
+html+=`<div class="card">${badge}<img id="main-${i}" src="${imgs[0]}" class="main-img" onclick="openFullscreen('${imgs[0]}')"><div class="thumbs">${thumbs}</div><h3>${w.name}</h3>${oldHtml}<div class="price">Rs ${w.price}</div>${saveHtml}<br><button class="btn btn-gold btn-small" onclick="addToCart(${i})">Add to Cart</button> <button class="btn btn-small" onclick="orderThis(${i})">Order Now</button></div>`;
 });
 document.getElementById('watchList').innerHTML=html;
 let adminHtml="<h3>Manage Watches</h3>";
-watches.forEach((w,i)=>{ adminHtml+=`<div style="display:flex;justify-content:space-between;padding:8px;border-bottom:1px solid #eee">${w.name} - <s>Rs ${w.oldPrice||''}</s> Rs ${w.price} <button onclick="deleteWatch(${i})" style="background:red;color:#fff;border:none;padding:5px 10px;border-radius:10px">Delete</button></div>`});
+watches.forEach((w,i)=>{ adminHtml+=`<div class="admin-row"><span><b>${w.name}</b><br><s>Rs ${w.oldPrice||''}</s> Rs ${w.price}</span><span><button onclick="editWatch(${i})" class="btn btn-blue btn-small" style="margin:0">Edit</button> <button onclick="deleteWatch(${i})" class="btn btn-small" style="background:red;margin:0">Delete</button></span></div>`});
 document.getElementById('adminList').innerHTML=adminHtml;
-let oHtml = allOrders.length==0 ? "Abhi koi order nahi aaya" : "";
+let oHtml = allOrders.length==0 ? "No orders yet" : "";
 allOrders.forEach((o,i)=>{ oHtml+=`<div style="border:1px solid #ddd;padding:10px;border-radius:10px;margin-bottom:10px"><b>#${o.id} - ${o.watch} x ${o.qty} = Rs ${o.total}</b><br>Name: ${o.name} | Phone: ${o.phone}<br>Address: ${o.address}, ${o.city}<br>Payment: ${o.pay} | Note: ${o.note||'-'}<br><small>${o.date}</small></div>`});
 document.getElementById('ordersList').innerHTML=oHtml;
 localStorage.setItem('watches',JSON.stringify(watches));
 updateCartUI();
 fillOrderDropdown();
 }
-function changeImg(i,j,el){ document.getElementById('main-'+i).src=getImgs(watches[i])[j]; let parent=el.parentElement; parent.querySelectorAll('img').forEach(x=>x.classList.remove('active')); el.classList.add('active'); }
+function changeImg(i,j,el){ document.getElementById('main-'+i).src=getImgs(watches[i])[j]; document.getElementById('main-'+i).setAttribute('onclick',`openFullscreen('${getImgs(watches[i])[j]}')`); let parent=el.parentElement; parent.querySelectorAll('img').forEach(x=>x.classList.remove('active')); el.classList.add('active'); }
 function showAll(){display()}
 function orderThis(i){ selectedWatchIndex=i; showPage('order'); document.getElementById('oWatch').value=i; updatePriceShow(); }
-function buy(i){ orderThis(i); }
-function orderWhatsApp(){window.open('https://wa.me/923137336339?text=Hello H.S Watches, I want to order','_blank')}
 function sendEmail(){window.open('mailto:hswatches7860@gmail.com?subject=Order - H.S Watches&body=Hello H.S Watches, I want to order','_blank')}
-function openAdmin(){ let p=prompt("Enter Admin Password"); if(p=="1234"){document.getElementById('adminPanel').style.display='block';window.scrollTo(0,document.body.scrollHeight)} else if(p!=null){alert("Wrong Password")} }
+function openAdmin(){ let p=prompt("Enter Admin Password"); if(p==adminPass){document.getElementById('adminPanel').style.display='block';window.scrollTo(0,document.body.scrollHeight)} else if(p!=null){alert("Wrong Password")} }
 function closeAdmin(){document.getElementById('adminPanel').style.display='none'}
-function addWatch(){
+function changePassword(){
+let oldP=document.getElementById('oldPass').value;
+let newP=document.getElementById('newPass').value;
+if(oldP!=adminPass){alert("Current Password is Wrong");return}
+if(!newP||newP.length<4){alert("New Password must be at least 4 characters");return}
+adminPass=newP; localStorage.setItem('hs_admin_pass',newP);
+document.getElementById('oldPass').value=""; document.getElementById('newPass').value="";
+alert("Password Changed Successfully! New Password: "+newP);
+}
+function saveWatch(){
 let n=document.getElementById('wName').value; let pr=document.getElementById('wPrice').value; let oldP=document.getElementById('wOld').value; let cover=document.getElementById('wCover').value;
 if(cover){coverPhoto=cover; localStorage.setItem('hs_cover',cover); document.getElementById('coverImg').src=cover;}
 let imgs=[]; for(let k=1;k<=5;k++){let v=document.getElementById('wImg'+k).value; if(v) imgs.push(v)}
 if(imgs.length==0) imgs=["https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500"];
 if(!n||!pr){alert("Please enter Name and New Price");return}
+if(editIndex>=0){
+watches[editIndex]={name:n,oldPrice:oldP?parseInt(oldP):parseInt(pr),price:parseInt(pr),imgs:imgs};
+alert("Watch Updated Successfully!");
+} else {
 watches.push({name:n,oldPrice:oldP?parseInt(oldP):parseInt(pr),price:parseInt(pr),imgs:imgs});
-display();
-["wName","wPrice","wOld","wCover","wImg1","wImg2","wImg3","wImg4","wImg5"].forEach(id=>document.getElementById(id).value="");
 alert("Watch Added Successfully!");
 }
-function updateCover(){ let c=document.getElementById('wCover').value; if(!c){alert("Cover link dalo");return} coverPhoto=c; localStorage.setItem('hs_cover',c); document.getElementById('coverImg').src=c; alert("Cover Updated!"); }
+cancelEdit(); display();
+}
+function editWatch(i){
+editIndex=i; let w=watches[i]; let imgs=getImgs(w);
+document.getElementById('formTitle').innerText="Edit Watch - "+w.name;
+document.getElementById('wName').value=w.name;
+document.getElementById('wOld').value=w.oldPrice||"";
+document.getElementById('wPrice').value=w.price;
+for(let k=1;k<=5;k++){ document.getElementById('wImg'+k).value=imgs[k-1]||""; }
+document.getElementById('saveBtn').innerText="Update Watch";
+document.getElementById('cancelEditBtn').style.display='inline-block';
+window.scrollTo(0,0);
+document.getElementById('adminPanel').scrollIntoView();
+}
+function cancelEdit(){
+editIndex=-1; document.getElementById('formTitle').innerText="Add New Watch";
+document.getElementById('saveBtn').innerText="Add Watch";
+document.getElementById('cancelEditBtn').style.display='none';
+["wName","wPrice","wOld","wCover","wImg1","wImg2","wImg3","wImg4","wImg5"].forEach(id=>document.getElementById(id).value="");
+}
+function updateCover(){ let c=document.getElementById('wCover').value; if(!c){alert("Please enter Cover Link");return} coverPhoto=c; localStorage.setItem('hs_cover',c); document.getElementById('coverImg').src=c; alert("Cover Updated!"); }
 function deleteWatch(i){if(confirm("Delete this watch?")){watches.splice(i,1);display()}}
 function addToCart(i){ cart.push({...watches[i]}); localStorage.setItem('hs_cart',JSON.stringify(cart)); updateCartUI(); alert(watches[i].name+" Added to Cart!"); }
 function updateCartUI(){
@@ -226,14 +278,13 @@ function removeCart(i){cart.splice(i,1); localStorage.setItem('hs_cart',JSON.str
 function openCart(){ document.getElementById('cartPanel').style.display='block'; window.scrollTo(0,document.body.scrollHeight); updateCartUI(); }
 function closeCart(){document.getElementById('cartPanel').style.display='none'}
 function goToOrderFromCart(){
-if(cart.length==0){alert("Cart khali hai");return}
-let firstName = cart[0].name;
-let idx = watches.findIndex(w=>w.name==firstName);
+if(cart.length==0){alert("Cart is empty");return}
+let idx = watches.findIndex(w=>w.name==cart[0].name);
 if(idx>=0){ selectedWatchIndex=idx; }
 showPage('order');
 document.getElementById('oQty').value = cart.length;
 updatePriceShow();
-alert("Cart wali watch Order Form me select ho gayi hai. Baaki details bharein.");
+alert("Cart watch is selected in Order Form. Please fill your details.");
 }
 function fillOrderDropdown(){
 let sel=document.getElementById('oWatch');
@@ -251,7 +302,6 @@ document.getElementById('oPriceShow').innerText=`Total: Rs ${total} ( ${w.name} 
 document.getElementById('oWatch').addEventListener('change',updatePriceShow);
 document.getElementById('oQty').addEventListener('change',updatePriceShow);
 document.querySelectorAll('input[name="oPay"]').forEach(r=>r.addEventListener('change',e=>{ document.getElementById('jazzInfo2').style.display = e.target.value=="JazzCash" ? "block":"none"; }));
-
 function placeDirectOrder(){
 let wi=document.getElementById('oWatch').value;
 let qty=parseInt(document.getElementById('oQty').value);
@@ -261,7 +311,7 @@ let addr=document.getElementById('oAddress').value.trim();
 let city=document.getElementById('oCity').value;
 let pay=document.querySelector('input[name="oPay"]:checked').value;
 let note=document.getElementById('oNote').value.trim();
-if(wi===""||!name||!phone||!addr||!city){alert("Please sari * wali details bharein - Name, Phone, Address, City");return}
+if(wi===""||!name||!phone||!addr||!city){alert("Please fill all required details - Name, Phone, Address, City");return}
 let w=watches[wi]; let total=w.price*qty;
 let orderId="HS"+Math.floor(1000+Math.random()*9000);
 let order={id:orderId,watch:w.name,qty:qty,total:total,name:name,phone:phone,address:addr,city:city,pay:pay,note:note,date:new Date().toLocaleString()};
@@ -273,7 +323,7 @@ let msg=`Hello H.S Watches! NEW WEBSITE ORDER:%0AOrder ID: ${orderId}%0AWatch: $
 window.open(`https://wa.me/923137336339?text=${msg}`,'_blank');
 cart=[]; localStorage.setItem('hs_cart',JSON.stringify(cart)); updateCartUI(); display();
 }
-function clearOrders(){ if(confirm("Sare orders delete kar dun?")){ allOrders=[]; localStorage.setItem('hs_orders',JSON.stringify(allOrders)); display(); } }
+function clearOrders(){ if(confirm("Delete all orders?")){ allOrders=[]; localStorage.setItem('hs_orders',JSON.stringify(allOrders)); display(); } }
 display();
 </script>
 </body>
