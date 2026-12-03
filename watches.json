@@ -1,106 +1,74 @@
-{
-  "name": "Cartier Tank Brown Leather Premium",
-  "oldPrice": 1999,
-  "price": 1199,
-  "imgs": [
-    "PHOTO-1-KA-LINK",
-    "PHOTO-2-KA-LINK"
-  ]
-}{
-  "name": "Cartier Tank Black Leather Premium",
-  "oldPrice": 1999,
-  "price": 1199,
-  "imgs": [
-    "PHOTO-1-KA-LINK",
-    "PHOTO-2-KA-LINK"
-  ]
-}{
-  "name": "IK Watch Square Grey Strap Premium",
-  "oldPrice": 2499,
-  "price": 1499,
-  "imgs": [
-    "PHOTO-1-KA-LINK",
-    "PHOTO-2-KA-LINK",
-    "PHOTO-3-KA-LINK"
-  ]
-}{
-  "name": "Refame Gold Silver Black Dial Premium",
-  "oldPrice": 2599,
-  "price": 1599,
-  "imgs": [
-    "PHOTO-1-KA-LINK",
-    "PHOTO-2-KA-LINK"
-  ]
-}{
-  "name": "Police Silver Black Dial Premium",
-  "oldPrice": 2599,
-  "price": 1599,
-  "imgs": [
-    "PHOTO-1-KA-LINK",
-    "PHOTO-2-KA-LINK"
-  ]
-}[
+[
+  {
+    "name": "Cartier Tank Brown Leather Premium",
+    "oldPrice": 1999,
+    "price": 1199,
+    "imgs": ["PHOTO-1-KA-LINK", "PHOTO-2-KA-LINK"]
+  },
+  {
+    "name": "Cartier Tank Black Leather Premium",
+    "oldPrice": 1999,
+    "price": 1199,
+    "imgs": ["PHOTO-1-KA-LINK", "PHOTO-2-KA-LINK"]
+  },
+  {
+    "name": "IK Watch Square Grey Strap Premium",
+    "oldPrice": 2499,
+    "price": 1499,
+    "imgs": ["PHOTO-1-KA-LINK", "PHOTO-2-KA-LINK", "PHOTO-3-KA-LINK"]
+  },
+  {
+    "name": "Refame Gold Silver Black Dial Premium",
+    "oldPrice": 2599,
+    "price": 1599,
+    "imgs": ["PHOTO-1-KA-LINK", "PHOTO-2-KA-LINK"]
+  },
+  {
+    "name": "Police Silver Black Dial Premium",
+    "oldPrice": 2599,
+    "price": 1599,
+    "imgs": ["PHOTO-1-KA-LINK", "PHOTO-2-KA-LINK"]
+  },
   {
     "name": "Baisheng Black Chain Grey Dial Premium",
     "oldPrice": 2599,
     "price": 1599,
-    "imgs": [
-      "PHOTO-1-KA-LINK",
-      "PHOTO-2-KA-LINK"
-    ]
+    "imgs": ["PHOTO-1-KA-LINK", "PHOTO-2-KA-LINK"]
   },
   {
     "name": "TOMI Brown Strap Brown Dial Premium",
     "oldPrice": 2499,
     "price": 1499,
-    "imgs": [
-      "PHOTO-1-KA-LINK",
-      "PHOTO-2-KA-LINK"
-    ]
+    "imgs": ["PHOTO-1-KA-LINK", "PHOTO-2-KA-LINK"]
   },
   {
     "name": "Refame Silver Chain Black Dial Premium",
     "oldPrice": 2599,
     "price": 1599,
-    "imgs": [
-      "PHOTO-1-KA-LINK",
-      "PHOTO-2-KA-LINK"
-    ]
+    "imgs": ["PHOTO-1-KA-LINK", "PHOTO-2-KA-LINK"]
   },
   {
     "name": "Refame Rose Gold Brown Strap Premium",
     "oldPrice": 2499,
     "price": 1499,
-    "imgs": [
-      "PHOTO-1-KA-LINK",
-      "PHOTO-2-KA-LINK"
-    ]
+    "imgs": ["PHOTO-1-KA-LINK", "PHOTO-2-KA-LINK"]
   },
   {
     "name": "Positif Grey Strap Cream Dial Premium",
     "oldPrice": 2499,
     "price": 1499,
-    "imgs": [
-      "PHOTO-1-KA-LINK",
-      "PHOTO-2-KA-LINK"
-    ]
+    "imgs": ["PHOTO-1-KA-LINK", "PHOTO-2-KA-LINK"]
   },
   {
     "name": "Baisheng Black Chain Blue Dial Premium",
     "oldPrice": 2599,
     "price": 1599,
-    "imgs": [
-      "PHOTO-1-KA-LINK",
-      "PHOTO-2-KA-LINK"
-    ]
+    "imgs": ["PHOTO-1-KA-LINK", "PHOTO-2-KA-LINK"]
   },
   {
     "name": "Refaye Silver Chain White Dial Premium",
     "oldPrice": 2599,
     "price": 1599,
-    "imgs": [
-      "PHOTO-1-KA-LINK",
-      "PHOTO-2-KA-LINK"
-    ]
+    "imgs": ["PHOTO-1-KA-LINK", "PHOTO-2-KA-LINK"]
   }
 ]
