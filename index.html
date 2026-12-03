@@ -1,77 +1,109 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>H.S Watches</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>H.S Watches - Luxury Watches</title>
 <style>
-body{margin:0;font-family:sans-serif;background:#ffffff;color:#000}
-header{background:#fff;padding:18px 12px;text-align:center;border-bottom:1px solid #ddd;position:sticky;top:0;z-index:10}
-header h1{margin:0;font-size:28px;letter-spacing:3px}
-header p{margin:6px 0 0;color:#666;font-size:13px}
-.topbar{background:#000;color:#fff;text-align:center;padding:8px;font-size:13px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px}
-.card{border:1px solid #eee;border-radius:12px;overflow:hidden;text-align:center;padding-bottom:12px;background:#fff;box-shadow:0 2px 8px #00000010}
-.card img{width:100%;height:170px;object-fit:cover}
-.card h3{margin:8px 5px 3px;font-size:16px}
-.price{color:#0a7a42;font-weight:bold;font-size:16px}
-.btn{background:#000;color:#fff;border:0;padding:9px 16px;border-radius:20px;margin-top:7px}
-footer{text-align:center;padding:20px 10px;color:#555;font-size:13px;border-top:1px solid #eee;margin-top:10px;line-height:22px}
-footer a{color:#000}
-#adminBtn{position:fixed;bottom:15px;right:15px;background:#000;color:#fff;border:0;padding:10px 14px;border-radius:20px;z-index:20}
-#panel{display:none;position:fixed;inset:0;background:#fff;padding:20px;overflow:auto;z-index:99}
-input{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}
+body{font-family:Arial,sans-serif;margin:0;background:#f5f5f5}
+header{background:#111;color:#fff;padding:20px;text-align:center}
+header h1{margin:0;font-size:28px;letter-spacing:1px}
+header p{color:#d4af37;margin:5px 0 0}
+.container{padding:15px;max-width:1000px;margin:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.1);text-align:center;padding-bottom:15px}
+.card img{width:100%;height:200px;object-fit:cover}
+.card h3{margin:10px 0 5px}
+.price{color:#b8860b;font-weight:bold;font-size:18px}
+.btn{background:#111;color:#fff;border:none;padding:10px 20px;border-radius:20px;cursor:pointer;margin-top:10px}
+.btn-gold{background:#d4af37;color:#111}
+.admin-btn{position:fixed;bottom:15px;right:15px;background:#111;color:#fff;border:none;padding:10px 16px;border-radius:20px;cursor:pointer}
+#adminPanel{display:none;background:#fff;padding:20px;border-radius:12px;margin-top:20px}
+input{width:100%;padding:10px;margin:8px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}
+footer{text-align:center;padding:20px;color:#888}
+footer a{color:#d4af37;text-decoration:none;font-weight:bold}
 </style>
 </head>
 <body>
-<div class="topbar">Free Delivery - Cash on Delivery Available</div>
-<header><h1>H.S WATCHES</h1><p>Premium Watches in Pakistan</p></header>
-<div class="grid" id="list"></div>
-<footer>
-<b>Order ke liye rabta karein</b><br>
-WhatsApp: <a href="https://wa.me/923137339339">03137339339</a><br>
-Gmail: hswatches7860@gmail.com<br>
-© H.S Watches
-</footer>
-<button id="adminBtn" onclick="openAdmin()">Admin</button>
 
-<div id="panel">
-<h2>Admin Panel - H.S Watches</h2>
-<p style="color:#666;font-size:13px">Yahan se nayi watch add karo, purani delete karo.</p>
-<input id="pName" placeholder="Watch ka naam - jese Rolex">
-<input id="pPrice" placeholder="Price - jese 4500" type="number">
-<input id="pImg" placeholder="Photo ka link paste karo">
-<button class="btn" onclick="addWatch()">Add Watch</button>
-<button class="btn" onclick="closePanel()" style="background:#888">Band Karo</button>
-<hr><div id="adminList"></div>
-<p style="font-size:12px;color:#888">Note: Admin me ki gayi changing isi mobile/browser me save hogi.</p>
+<header>
+<h1>H.S WATCHES</h1>
+<p>Premium & Luxury Watches in Pakistan</p>
+</header>
+
+<div class="container">
+<div style="text-align:center;margin:10px 0">
+<button class="btn" onclick="showAll()">All Watches</button>
+<button class="btn btn-gold" onclick="orderWhatsApp()">Order on WhatsApp</button>
+<button class="btn" onclick="sendEmail()">Email Us</button>
 </div>
 
+<div class="grid" id="watchList"></div>
+
+<div id="adminPanel">
+<h2>Admin Panel</h2>
+<label>Watch Name</label>
+<input id="wName" placeholder="Enter Watch Name">
+<label>Price (Rs)</label>
+<input id="wPrice" placeholder="Enter Price" type="number">
+<label>Photo Link</label>
+<input id="wImg" placeholder="Paste Photo Link">
+<button class="btn btn-gold" onclick="addWatch()">Add Watch</button>
+<button class="btn" onclick="closeAdmin()">Close</button>
+<div id="adminList" style="margin-top:15px"></div>
+</div>
+
+</div>
+
+<footer>© 2026 H.S Watches | Faisalabad, Pakistan<br> Gmail: <a href="mailto:hswatches7860@gmail.com">hswatches7860@gmail.com</a></footer>
+<button class="admin-btn" onclick="openAdmin()">Admin</button>
+
 <script>
-let watches = JSON.parse(localStorage.getItem('hs_watches') || '[]');
-if(watches.length==0){
-watches=[
+let watches = JSON.parse(localStorage.getItem('watches')) || [
 {name:"Luxury Black Watch",price:4500,img:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500"},
 {name:"Classic Gold Watch",price:5500,img:"https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=500"},
 {name:"Smart Style Watch",price:3500,img:"https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=500"},
-{name:"Elegant Silver Watch",price:6500,img:"https://images.unsplash.com/photo-1622434641406-a158123450f9?w=500"}
+{name:"Elegant Silver Watch",price:6500,img:"https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=500"}
 ];
-save();
+
+function display(){
+let html="";
+watches.forEach((w,i)=>{
+html+=`<div class="card"><img src="${w.img}"><h3>${w.name}</h3><div class="price">Rs ${w.price}</div><button class="btn" onclick="buy(${i})">Buy Now</button></div>`;
+});
+document.getElementById('watchList').innerHTML=html;
+let adminHtml="<h3>Manage Watches</h3>";
+watches.forEach((w,i)=>{
+adminHtml+=`<div style="display:flex;justify-content:space-between;padding:8px;border-bottom:1px solid #eee">${w.name} - Rs ${w.price} <button onclick="deleteWatch(${i})" style="background:red;color:#fff;border:none;padding:5px 10px;border-radius:10px">Delete</button></div>`;
+});
+document.getElementById('adminList').innerHTML=adminHtml;
+localStorage.setItem('watches',JSON.stringify(watches));
 }
-function save(){localStorage.setItem('hs_watches',JSON.stringify(watches));show();}
-function show(){
-document.getElementById('list').innerHTML=watches.map((w,i)=>`<div class="card"><img src="${w.img}"><h3>${w.name}</h3><div class="price">Rs ${w.price}</div><button class="btn" onclick="order('${w.name}')">Order on WhatsApp</button></div>`).join('');
-document.getElementById('adminList').innerHTML=watches.map((w,i)=>`<p>${w.name} - Rs ${w.price} <button onclick="delWatch(${i})">Delete</button></p>`).join('');
+function showAll(){display()}
+function buy(i){
+let w=watches[i];
+window.open(`https://wa.me/923137336339?text=I want to buy ${w.name} - Rs ${w.price}`,'_blank');
 }
-function order(n){window.open("https://wa.me/923137339339?text="+encodeURIComponent("Assalam o Alaikum! Mujhe ye watch chahiye: "+n)," _blank");}
-function openAdmin(){let p=prompt("Admin Password dalo");if(p=="1234"){document.getElementById('panel').style.display='block';}else{alert("Ghalat password");}}
-function closePanel(){document.getElementById('panel').style.display='none';}
+function orderWhatsApp(){window.open('https://wa.me/923137336339?text=Hello H.S Watches, I want to order','_blank')}
+function sendEmail(){window.open('mailto:hswatches7860@gmail.com?subject=Order - H.S Watches&body=Hello H.S Watches, I want to order','_blank')}
+function openAdmin(){
+let p=prompt("Enter Admin Password");
+if(p=="@@@@"){document.getElementById('adminPanel').style.display='block';window.scrollTo(0,document.body.scrollHeight)}
+else if(p!=null){alert("Wrong Password")}
+}
+function closeAdmin(){document.getElementById('adminPanel').style.display='none'}
 function addWatch(){
-let n=document.getElementById('pName').value, pr=document.getElementById('pPrice').value, im=document.getElementById('pImg').value;
-if(!n||!pr){alert("Naam or Price zaroori hai");return;}
-watches.push({name:n,price:pr,img:im||"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500"});save();alert("Watch add ho gayi!");
+let n=document.getElementById('wName').value;
+let pr=document.getElementById('wPrice').value;
+let im=document.getElementById('wImg').value || "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500";
+if(!n||!pr){alert("Please enter Name and Price");return}
+watches.push({name:n,price:pr,img:im});
+display();
+document.getElementById('wName').value="";document.getElementById('wPrice').value="";document.getElementById('wImg').value="";
+alert("Watch Added Successfully!");
 }
-function delWatch(i){watches.splice(i,1);save();}
-show();
+function deleteWatch(i){if(confirm("Delete this watch?")){watches.splice(i,1);display()}}
+display();
 </script>
 </body>
 </html>
