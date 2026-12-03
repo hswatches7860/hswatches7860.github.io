@@ -1,0 +1,38 @@
+[
+  {
+    "name": "H.S Premium Watch",
+    "oldPrice": 6500,
+    "price": 4500,
+    "imgs": [
+      "https://i.ibb.co/QF9NpGdG/Whats-App-Image-2026-12-02-at-10-26-51-PM.jpg",
+      "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500",
+      "https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=500",
+      "https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=500",
+      "https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=500"
+    ]
+  },
+  {
+    "name": "Luxury Black Watch",
+    "oldPrice": 6500,
+    "price": 4500,
+    "imgs": [
+      "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500",
+      "https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=500",
+      "https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=500",
+      "https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=500",
+      "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500"
+    ]
+  },
+  {
+    "name": "Classic Gold Watch",
+    "oldPrice": 7500,
+    "price": 5500,
+    "imgs": [
+      "https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=500",
+      "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500",
+      "https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=500",
+      "https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=500",
+      "https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=500"
+    ]
+  }
+]
