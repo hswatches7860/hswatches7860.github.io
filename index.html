@@ -7,21 +7,41 @@
 <style>
 body{font-family:Arial,sans-serif;margin:0;background:#f5f5f5}
 header{background:#111;color:#fff;padding:20px;text-align:center}
-header h1{margin:0;font-size:28px;letter-spacing:1px}
+header h1{margin:0;font-size:32px;letter-spacing:2px}
 header p{color:#d4af37;margin:5px 0 0}
+.nav{display:flex;justify-content:center;gap:10px;background:#222;padding:10px;position:sticky;top:0;z-index:100}
+.nav button{background:#fff;border:none;padding:10px 20px;border-radius:20px;cursor:pointer;font-weight:bold}
+.nav button.active{background:#d4af37}
+.cover{width:100%;height:220px;object-fit:cover;display:block}
+.cover-text{text-align:center;background:#111;color:#fff;padding:10px;font-size:16px;font-weight:bold}
+.cover-text span{color:#d4af37}
 .container{padding:15px;max-width:1000px;margin:auto}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
-.card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.1);text-align:center;padding-bottom:15px}
-.card img{width:100%;height:200px;object-fit:cover}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:15px}
+.card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.1);text-align:center;padding-bottom:15px;position:relative}
+.card img.main-img{width:100%;height:220px;object-fit:cover}
+.discount-badge{position:absolute;top:10px;left:10px;background:red;color:#fff;padding:5px 10px;border-radius:20px;font-weight:bold;font-size:13px}
+.thumbs{display:flex;justify-content:center;gap:5px;margin-top:8px;flex-wrap:wrap}
+.thumbs img{width:45px;height:45px;object-fit:cover;border-radius:6px;cursor:pointer;border:2px solid #eee}
+.thumbs img.active{border-color:#d4af37}
 .card h3{margin:10px 0 5px}
-.price{color:#b8860b;font-weight:bold;font-size:18px}
-.btn{background:#111;color:#fff;border:none;padding:10px 20px;border-radius:20px;cursor:pointer;margin-top:10px}
+.old-price{color:#999;text-decoration:line-through;font-size:14px}
+.price{color:#b8860b;font-weight:bold;font-size:19px}
+.save{color:green;font-size:13px;font-weight:bold}
+.btn{background:#111;color:#fff;border:none;padding:11px 18px;border-radius:20px;cursor:pointer;margin-top:10px}
 .btn-gold{background:#d4af37;color:#111}
-.admin-btn{position:fixed;bottom:15px;right:15px;background:#111;color:#fff;border:none;padding:10px 16px;border-radius:20px;cursor:pointer}
-#adminPanel{display:none;background:#fff;padding:20px;border-radius:12px;margin-top:20px}
-input{width:100%;padding:10px;margin:8px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}
+.btn-small{padding:8px 12px;font-size:13px}
+.btn-big{width:100%;padding:14px;font-size:16px}
+.admin-btn{position:fixed;bottom:15px;right:15px;background:#111;color:#fff;border:none;padding:10px 16px;border-radius:20px;cursor:pointer;z-index:99}
+.cart-btn{position:fixed;bottom:15px;left:15px;background:#d4af37;color:#111;border:none;padding:12px 18px;border-radius:20px;cursor:pointer;font-weight:bold;z-index:99}
+#adminPanel,#cartPanel,#orderPage{display:none;background:#fff;padding:20px;border-radius:12px;margin-top:20px}
+#homePage{display:block}
+input,select,textarea{width:100%;padding:11px;margin:8px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box;font-size:15px}
 footer{text-align:center;padding:20px;color:#888}
 footer a{color:#d4af37;text-decoration:none;font-weight:bold}
+.cart-item{display:flex;justify-content:space-between;align-items:center;padding:8px;border-bottom:1px solid #eee}
+.payment-box{background:#fff8dc;padding:12px;border-radius:10px;margin:10px 0;border:1px dashed #d4af37}
+.order-success{background:#e8ffe8;padding:20px;border-radius:12px;text-align:center;border:2px solid green;display:none}
+label{font-weight:bold;font-size:14px}
 </style>
 </head>
 <body>
@@ -31,78 +51,229 @@ footer a{color:#d4af37;text-decoration:none;font-weight:bold}
 <p>Premium & Luxury Watches in Pakistan</p>
 </header>
 
+<div class="nav">
+<button id="btnHome" class="active" onclick="showPage('home')">🏠 Home</button>
+<button id="btnOrder" onclick="showPage('order')">📝 Order Now</button>
+<button onclick="openCart()">🛒 Cart (<span id="cartCount">0</span>)</button>
+</div>
+
+<div id="homePage">
+<img class="cover" src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=1000" id="coverImg">
+<div class="cover-text">🔥 BIG SALE - Cash On Delivery Available All Pakistan 🔥</div>
 <div class="container">
 <div style="text-align:center;margin:10px 0">
 <button class="btn" onclick="showAll()">All Watches</button>
-<button class="btn btn-gold" onclick="orderWhatsApp()">Order on WhatsApp</button>
+<button class="btn btn-gold" onclick="showPage('order')">Direct Order Karein</button>
 <button class="btn" onclick="sendEmail()">Email Us</button>
 </div>
-
 <div class="grid" id="watchList"></div>
 
+<div id="cartPanel">
+<h2>🛒 Your Cart</h2>
+<div id="cartItems"></div>
+<h3 id="cartTotal"></h3>
+<button class="btn btn-gold btn-big" onclick="goToOrderFromCart()">Checkout - Order Form Bharein ➡️</button>
+<button class="btn" onclick="closeCart()">Close Cart</button>
+</div>
+
 <div id="adminPanel">
-<h2>Admin Panel</h2>
-<label>Watch Name</label>
-<input id="wName" placeholder="Enter Watch Name">
-<label>Price (Rs)</label>
-<input id="wPrice" placeholder="Enter Price" type="number">
-<label>Photo Link</label>
-<input id="wImg" placeholder="Paste Photo Link">
+<h2>Admin Panel - Add Watch</h2>
+<label>Watch Name</label><input id="wName" placeholder="Enter Watch Name">
+<label>Old Price (Rs)</label><input id="wOld" placeholder="e.g 6500" type="number">
+<label>New Price (Rs)</label><input id="wPrice" placeholder="e.g 4500" type="number">
+<label>Cover Photo Link</label><input id="wCover" placeholder="Paste Cover Photo Link">
+<label>Photo 1 Link</label><input id="wImg1" placeholder="Paste Photo 1 Link">
+<label>Photo 2 Link</label><input id="wImg2" placeholder="Paste Photo 2 Link">
+<label>Photo 3 Link</label><input id="wImg3" placeholder="Paste Photo 3 Link">
+<label>Photo 4 Link</label><input id="wImg4" placeholder="Paste Photo 4 Link">
+<label>Photo 5 Link</label><input id="wImg5" placeholder="Paste Photo 5 Link">
 <button class="btn btn-gold" onclick="addWatch()">Add Watch</button>
+<button class="btn" onclick="updateCover()">Update Cover Photo Only</button>
 <button class="btn" onclick="closeAdmin()">Close</button>
 <div id="adminList" style="margin-top:15px"></div>
+<h3 style="margin-top:20px">📦 Received Orders (Website se)</h3>
+<div id="ordersList"></div>
+<button class="btn" onclick="clearOrders()" style="background:red">Clear All Orders</button>
+</div>
+</div>
 </div>
 
+<div class="container">
+<div id="orderPage">
+<h2 style="text-align:center">📝 Direct Order Form - H.S Watches</h2>
+<p style="text-align:center;color:#666">Form bharein, Order Confirm ho jaye ga. Hum aap se WhatsApp pe rabta karen ge.</p>
+
+<div class="order-success" id="orderSuccess">
+<h2>✅ Order Received!</h2>
+<p>Shukriya! Aapka order mil gaya hai.</p>
+<p id="orderIdText"></p>
+<p>Hum jald aapko <b>03137336339</b> se WhatsApp / Call pe confirm karen ge.</p>
+<button class="btn btn-gold" onclick="showPage('home')">Continue Shopping</button>
 </div>
 
-<footer>© 2026 H.S Watches | Faisalabad, Pakistan<br> Gmail: <a href="mailto:hswatches7860@gmail.com">hswatches7860@gmail.com</a></footer>
+<div id="orderFormBox">
+<label>1. Watch Select Karein *</label>
+<select id="oWatch"></select>
+<label>2. Quantity *</label>
+<select id="oQty"><option value="1">1 Piece</option><option value="2">2 Pieces</option><option value="3">3 Pieces</option><option value="4">4 Pieces</option><option value="5">5 Pieces</option></select>
+<div id="oPriceShow" style="font-weight:bold;color:#b8860b;margin:5px 0"></div>
+
+<label>3. Aapka Full Name *</label>
+<input id="oName" placeholder="e.g Ali Khan">
+<label>4. Phone / WhatsApp Number *</label>
+<input id="oPhone" placeholder="03xx-xxxxxxx" type="tel">
+<label>5. Full Address *</label>
+<textarea id="oAddress" placeholder="House, Street, Mohalla"></textarea>
+<label>6. City *</label>
+<select id="oCity">
+<option value="">City Select Karein</option>
+<option>Faisalabad</option><option>Lahore</option><option>Karachi</option><option>Islamabad</option><option>Rawalpindi</option><option>Multan</option><option>Hyderabad</option><option>Peshawar</option><option>Quetta</option><option>Other</option>
+</select>
+<label>7. Payment Method *</label>
+<div class="payment-box">
+<label><input type="radio" name="oPay" value="Cash on Delivery" checked style="width:auto"> 💵 Cash on Delivery (COD) - Ghar pe paise den</label><br><br>
+<label><input type="radio" name="oPay" value="JazzCash" style="width:auto"> 📱 JazzCash - 03137336339 (H.S Watches)</label>
+<p id="jazzInfo2" style="display:none;color:green;font-size:13px">JazzCash pe payment bhej ke screenshot WhatsApp 03137336339 pe bhejen.</p>
+<label style="margin-top:10px;display:block">Order Note (Optional)</label>
+<input id="oNote" placeholder="e.g Jaldi bhejna, Gift packing karna">
+</div>
+<button class="btn btn-gold btn-big" onclick="placeDirectOrder()">✅ Confirm Order - Place Order</button>
+<p style="text-align:center;font-size:13px;color:#888">Cash on Delivery All Pakistan | Delivery 2-4 Days</p>
+</div>
+</div>
+</div>
+
+<footer>© 2026 H.S Watches | Faisalabad, Pakistan<br> Gmail: <a href="mailto:hswatches7860@gmail.com">hswatches7860@gmail.com</a><br> JazzCash: 03137336339 | Cash on Delivery Available</footer>
 <button class="admin-btn" onclick="openAdmin()">Admin</button>
 
 <script>
 let watches = JSON.parse(localStorage.getItem('watches')) || [
-{name:"Luxury Black Watch",price:4500,img:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500"},
-{name:"Classic Gold Watch",price:5500,img:"https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=500"},
-{name:"Smart Style Watch",price:3500,img:"https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=500"},
-{name:"Elegant Silver Watch",price:6500,img:"https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=500"}
+{name:"Luxury Black Watch",oldPrice:6500,price:4500,imgs:["https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500","https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=500","https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=500","https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=500","https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500"]},
+{name:"Classic Gold Watch",oldPrice:7500,price:5500,imgs:["https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=500","https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500","https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=500","https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=500","https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=500"]},
+{name:"Smart Style Watch",oldPrice:5000,price:3500,imgs:["https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=500","https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500","https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=500","https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=500","https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=500"]},
+{name:"Elegant Silver Watch",oldPrice:8500,price:6500,imgs:["https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=500","https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500","https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=500","https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=500","https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=500"]}
 ];
+let cart = JSON.parse(localStorage.getItem('hs_cart')) || [];
+let allOrders = JSON.parse(localStorage.getItem('hs_orders')) || [];
+let coverPhoto = localStorage.getItem('hs_cover') || "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=1000";
+let selectedWatchIndex = 0;
+
+function getImgs(w){ if(w.imgs) return w.imgs; if(w.img) return [w.img]; return ["https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500"]; }
+function calcDisc(oldP,newP){ if(!oldP||oldP<=newP) return 0; return Math.round(((oldP-newP)/oldP)*100); }
+
+function showPage(p){
+document.getElementById('homePage').style.display = p=='home'?'block':'none';
+document.getElementById('orderPage').style.display = p=='order'?'block':'none';
+document.getElementById('btnHome').classList.toggle('active',p=='home');
+document.getElementById('btnOrder').classList.toggle('active',p=='order');
+fillOrderDropdown();
+window.scrollTo(0,0);
+}
 
 function display(){
+document.getElementById('coverImg').src=coverPhoto;
 let html="";
 watches.forEach((w,i)=>{
-html+=`<div class="card"><img src="${w.img}"><h3>${w.name}</h3><div class="price">Rs ${w.price}</div><button class="btn" onclick="buy(${i})">Buy Now</button></div>`;
+let imgs=getImgs(w);
+let disc=calcDisc(w.oldPrice,w.price);
+let thumbs=imgs.map((im,j)=>`<img src="${im}" class="${j==0?'active':''}" onclick="changeImg(${i},${j},this)">`).join("");
+let oldHtml=w.oldPrice?`<div class="old-price">Rs ${w.oldPrice}</div>`:"";
+let saveHtml=disc>0?`<div class="save">You Save Rs ${w.oldPrice-w.price} (${disc}% OFF)</div>`:"";
+let badge=disc>0?`<div class="discount-badge">-${disc}% OFF</div>`:"";
+html+=`<div class="card">${badge}<img id="main-${i}" src="${imgs[0]}" class="main-img"><div class="thumbs">${thumbs}</div><h3>${w.name}</h3>${oldHtml}<div class="price">Rs ${w.price}</div>${saveHtml}<br><button class="btn btn-gold btn-small" onclick="addToCart(${i})">Add to Cart</button> <button class="btn btn-small" onclick="orderThis(${i})">Order Now</button></div>`;
 });
 document.getElementById('watchList').innerHTML=html;
 let adminHtml="<h3>Manage Watches</h3>";
-watches.forEach((w,i)=>{
-adminHtml+=`<div style="display:flex;justify-content:space-between;padding:8px;border-bottom:1px solid #eee">${w.name} - Rs ${w.price} <button onclick="deleteWatch(${i})" style="background:red;color:#fff;border:none;padding:5px 10px;border-radius:10px">Delete</button></div>`;
-});
+watches.forEach((w,i)=>{ adminHtml+=`<div style="display:flex;justify-content:space-between;padding:8px;border-bottom:1px solid #eee">${w.name} - <s>Rs ${w.oldPrice||''}</s> Rs ${w.price} <button onclick="deleteWatch(${i})" style="background:red;color:#fff;border:none;padding:5px 10px;border-radius:10px">Delete</button></div>`});
 document.getElementById('adminList').innerHTML=adminHtml;
+let oHtml = allOrders.length==0 ? "Abhi koi order nahi aaya" : "";
+allOrders.forEach((o,i)=>{ oHtml+=`<div style="border:1px solid #ddd;padding:10px;border-radius:10px;margin-bottom:10px"><b>#${o.id} - ${o.watch} x ${o.qty} = Rs ${o.total}</b><br>Name: ${o.name} | Phone: ${o.phone}<br>Address: ${o.address}, ${o.city}<br>Payment: ${o.pay} | Note: ${o.note||'-'}<br><small>${o.date}</small></div>`});
+document.getElementById('ordersList').innerHTML=oHtml;
 localStorage.setItem('watches',JSON.stringify(watches));
+updateCartUI();
+fillOrderDropdown();
 }
+function changeImg(i,j,el){ document.getElementById('main-'+i).src=getImgs(watches[i])[j]; let parent=el.parentElement; parent.querySelectorAll('img').forEach(x=>x.classList.remove('active')); el.classList.add('active'); }
 function showAll(){display()}
-function buy(i){
-let w=watches[i];
-window.open(`https://wa.me/923137336339?text=I want to buy ${w.name} - Rs ${w.price}`,'_blank');
-}
+function orderThis(i){ selectedWatchIndex=i; showPage('order'); document.getElementById('oWatch').value=i; updatePriceShow(); }
+function buy(i){ orderThis(i); }
 function orderWhatsApp(){window.open('https://wa.me/923137336339?text=Hello H.S Watches, I want to order','_blank')}
 function sendEmail(){window.open('mailto:hswatches7860@gmail.com?subject=Order - H.S Watches&body=Hello H.S Watches, I want to order','_blank')}
-function openAdmin(){
-let p=prompt("Enter Admin Password");
-if(p=="@@@@"){document.getElementById('adminPanel').style.display='block';window.scrollTo(0,document.body.scrollHeight)}
-else if(p!=null){alert("Wrong Password")}
-}
+function openAdmin(){ let p=prompt("Enter Admin Password"); if(p=="1234"){document.getElementById('adminPanel').style.display='block';window.scrollTo(0,document.body.scrollHeight)} else if(p!=null){alert("Wrong Password")} }
 function closeAdmin(){document.getElementById('adminPanel').style.display='none'}
 function addWatch(){
-let n=document.getElementById('wName').value;
-let pr=document.getElementById('wPrice').value;
-let im=document.getElementById('wImg').value || "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500";
-if(!n||!pr){alert("Please enter Name and Price");return}
-watches.push({name:n,price:pr,img:im});
+let n=document.getElementById('wName').value; let pr=document.getElementById('wPrice').value; let oldP=document.getElementById('wOld').value; let cover=document.getElementById('wCover').value;
+if(cover){coverPhoto=cover; localStorage.setItem('hs_cover',cover); document.getElementById('coverImg').src=cover;}
+let imgs=[]; for(let k=1;k<=5;k++){let v=document.getElementById('wImg'+k).value; if(v) imgs.push(v)}
+if(imgs.length==0) imgs=["https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500"];
+if(!n||!pr){alert("Please enter Name and New Price");return}
+watches.push({name:n,oldPrice:oldP?parseInt(oldP):parseInt(pr),price:parseInt(pr),imgs:imgs});
 display();
-document.getElementById('wName').value="";document.getElementById('wPrice').value="";document.getElementById('wImg').value="";
+["wName","wPrice","wOld","wCover","wImg1","wImg2","wImg3","wImg4","wImg5"].forEach(id=>document.getElementById(id).value="");
 alert("Watch Added Successfully!");
 }
+function updateCover(){ let c=document.getElementById('wCover').value; if(!c){alert("Cover link dalo");return} coverPhoto=c; localStorage.setItem('hs_cover',c); document.getElementById('coverImg').src=c; alert("Cover Updated!"); }
 function deleteWatch(i){if(confirm("Delete this watch?")){watches.splice(i,1);display()}}
+function addToCart(i){ cart.push({...watches[i]}); localStorage.setItem('hs_cart',JSON.stringify(cart)); updateCartUI(); alert(watches[i].name+" Added to Cart!"); }
+function updateCartUI(){
+document.getElementById('cartCount').innerText=cart.length;
+let html=""; let total=0;
+cart.forEach((w,i)=>{ total+=parseInt(w.price); html+=`<div class="cart-item"><span>${w.name} - Rs ${w.price}</span><button onclick="removeCart(${i})" style="background:red;color:#fff;border:none;padding:5px 10px;border-radius:10px">X</button></div>`});
+document.getElementById('cartItems').innerHTML=html||"Cart is empty";
+document.getElementById('cartTotal').innerText="Total: Rs "+total;
+}
+function removeCart(i){cart.splice(i,1); localStorage.setItem('hs_cart',JSON.stringify(cart)); updateCartUI();}
+function openCart(){ document.getElementById('cartPanel').style.display='block'; window.scrollTo(0,document.body.scrollHeight); updateCartUI(); }
+function closeCart(){document.getElementById('cartPanel').style.display='none'}
+function goToOrderFromCart(){
+if(cart.length==0){alert("Cart khali hai");return}
+let firstName = cart[0].name;
+let idx = watches.findIndex(w=>w.name==firstName);
+if(idx>=0){ selectedWatchIndex=idx; }
+showPage('order');
+document.getElementById('oQty').value = cart.length;
+updatePriceShow();
+alert("Cart wali watch Order Form me select ho gayi hai. Baaki details bharein.");
+}
+function fillOrderDropdown(){
+let sel=document.getElementById('oWatch');
+sel.innerHTML="";
+watches.forEach((w,i)=>{ sel.innerHTML+=`<option value="${i}">${w.name} - Rs ${w.price} (Old Rs ${w.oldPrice||w.price})</option>`});
+sel.value=selectedWatchIndex;
+updatePriceShow();
+}
+function updatePriceShow(){
+let wi=document.getElementById('oWatch').value; let q=document.getElementById('oQty').value;
+if(wi===""||!watches[wi]) return;
+let w=watches[wi]; let total=w.price*q;
+document.getElementById('oPriceShow').innerText=`Total: Rs ${total} ( ${w.name} x ${q} )`;
+}
+document.getElementById('oWatch').addEventListener('change',updatePriceShow);
+document.getElementById('oQty').addEventListener('change',updatePriceShow);
+document.querySelectorAll('input[name="oPay"]').forEach(r=>r.addEventListener('change',e=>{ document.getElementById('jazzInfo2').style.display = e.target.value=="JazzCash" ? "block":"none"; }));
+
+function placeDirectOrder(){
+let wi=document.getElementById('oWatch').value;
+let qty=parseInt(document.getElementById('oQty').value);
+let name=document.getElementById('oName').value.trim();
+let phone=document.getElementById('oPhone').value.trim();
+let addr=document.getElementById('oAddress').value.trim();
+let city=document.getElementById('oCity').value;
+let pay=document.querySelector('input[name="oPay"]:checked').value;
+let note=document.getElementById('oNote').value.trim();
+if(wi===""||!name||!phone||!addr||!city){alert("Please sari * wali details bharein - Name, Phone, Address, City");return}
+let w=watches[wi]; let total=w.price*qty;
+let orderId="HS"+Math.floor(1000+Math.random()*9000);
+let order={id:orderId,watch:w.name,qty:qty,total:total,name:name,phone:phone,address:addr,city:city,pay:pay,note:note,date:new Date().toLocaleString()};
+allOrders.push(order); localStorage.setItem('hs_orders',JSON.stringify(allOrders));
+document.getElementById('orderFormBox').style.display='none';
+document.getElementById('orderSuccess').style.display='block';
+document.getElementById('orderIdText').innerText="Order ID: "+orderId+" | Total: Rs "+total+" | Payment: "+pay;
+let msg=`Hello H.S Watches! NEW WEBSITE ORDER:%0AOrder ID: ${orderId}%0AWatch: ${w.name}%0AQty: ${qty}%0ATotal: Rs ${total}%0AName: ${name}%0APhone: ${phone}%0AAddress: ${addr}, ${city}%0APayment: ${pay}%0ANote: ${note}`;
+window.open(`https://wa.me/923137336339?text=${msg}`,'_blank');
+cart=[]; localStorage.setItem('hs_cart',JSON.stringify(cart)); updateCartUI(); display();
+}
+function clearOrders(){ if(confirm("Sare orders delete kar dun?")){ allOrders=[]; localStorage.setItem('hs_orders',JSON.stringify(allOrders)); display(); } }
 display();
 </script>
 </body>
