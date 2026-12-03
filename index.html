@@ -46,6 +46,9 @@ label{font-weight:bold;font-size:14px}
 .fullscreen{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.95);display:none;justify-content:center;align-items:center;z-index:999;flex-direction:column}
 .fullscreen img{max-width:95%;max-height:85%;border-radius:10px;object-fit:contain}
 .fullscreen button{background:#fff;border:none;padding:10px 20px;border-radius:20px;margin-top:15px;cursor:pointer;font-weight:bold}
+.yellow-box{background:#fff8dc;border:2px dashed #d4af37;padding:15px;border-radius:12px;margin-top:15px;display:none}
+.upload-preview{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.upload-preview img{width:60px;height:60px;object-fit:cover;border-radius:8px;border:2px solid #d4af37}
 </style>
 </head>
 <body>
@@ -64,6 +67,7 @@ label{font-weight:bold;font-size:14px}
 <button class="btn btn-gold" onclick="showPage('order')">Order Directly</button>
 <button class="btn" onclick="sendEmail()">Email Us</button>
 </div>
+<div id="loadingMsg" style="text-align:center;padding:20px">Loading Watches...</div>
 <div class="grid" id="watchList"></div>
 <div id="cartPanel"><h2>Your Cart</h2><div id="cartItems"></div><h3 id="cartTotal"></h3><button class="btn btn-gold btn-big" onclick="goToOrderFromCart()">Checkout - Fill Order Form</button><button class="btn" onclick="closeCart()">Close Cart</button></div>
 <div id="adminPanel">
@@ -75,15 +79,28 @@ label{font-weight:bold;font-size:14px}
 <label>Old Price (Rs)</label><input id="wOld" placeholder="e.g 6500" type="number">
 <label>New Price (Rs)</label><input id="wPrice" placeholder="e.g 4500" type="number">
 <label>Cover Photo Link</label><input id="wCover" placeholder="Paste Cover Photo Link">
-<label>Photo 1 Link</label><input id="wImg1" placeholder="Paste Photo 1 Link">
-<label>Photo 2 Link</label><input id="wImg2" placeholder="Paste Photo 2 Link">
-<label>Photo 3 Link</label><input id="wImg3" placeholder="Paste Photo 3 Link">
-<label>Photo 4 Link</label><input id="wImg4" placeholder="Paste Photo 4 Link">
-<label>Photo 5 Link</label><input id="wImg5" placeholder="Paste Photo 5 Link">
+<label>Choose Photos From Gallery (5 Photos)</label>
+<input type="file" id="photoFiles" accept="image/*" multiple>
+<button class="btn btn-blue" onclick="uploadPhotos()">Upload Selected Photos</button>
+<p id="uploadStatus" style="font-size:13px;color:green"></p>
+<div class="upload-preview" id="previewBox"></div>
+<label>Or Paste Photo Links (If Catbox Fails - Use imgbb / postimages Link)</label>
+<input id="wImg1" placeholder="Paste Photo 1 Link">
+<input id="wImg2" placeholder="Paste Photo 2 Link">
+<input id="wImg3" placeholder="Paste Photo 3 Link">
+<input id="wImg4" placeholder="Paste Photo 4 Link">
+<input id="wImg5" placeholder="Paste Photo 5 Link">
 <button class="btn btn-gold" id="saveBtn" onclick="saveWatch()">Add Watch</button>
 <button class="btn" id="cancelEditBtn" onclick="cancelEdit()" style="display:none">Cancel Edit</button>
 <button class="btn" onclick="updateCover()">Update Cover Photo Only</button>
 <button class="btn" onclick="closeAdmin()">Close</button>
+
+<div class="yellow-box" id="downloadBox">
+<h3>Step: Save To GitHub</h3>
+<p>1. Click below to download new watches.json<br>2. Go to GitHub and replace old watches.json with this new file<br>3. After 1 minute, new watch will show on all mobiles.</p>
+<button class="btn btn-gold btn-big" onclick="downloadJSON()">Download watches.json</button>
+</div>
+
 <div id="adminList" style="margin-top:15px"></div>
 <h3 style="margin-top:20px">Received Orders (From Website)</h3>
 <div id="ordersList"></div>
@@ -115,46 +132,78 @@ label{font-weight:bold;font-size:14px}
 <footer>© 2026 H.S Watches | Faisalabad, Pakistan<br> Email: <a href="mailto:hswatches7860@gmail.com">hswatches7860@gmail.com</a><br> JazzCash: 03137336339 | Cash on Delivery Available</footer>
 <button class="admin-btn" onclick="openAdmin()">Admin</button>
 <script>
-// NO localStorage for watches now - watches are fixed in code, so they show on every mobile
-let watches = [
-{name:"H.S Premium Watch",oldPrice:6500,price:4500,imgs:["https://i.ibb.co/QF9NpGdG/Whats-App-Image-2026-12-02-at-10-26-51-PM.jpg","https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500","https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=500","https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=500","https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=500"]},
-{name:"Luxury Black Watch",oldPrice:6500,price:4500,imgs:["https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500","https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=500","https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=500","https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=500","https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500"]},
-{name:"Classic Gold Watch",oldPrice:7500,price:5500,imgs:["https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=500","https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500","https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=500","https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=500","https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=500"]},
-{name:"Smart Style Watch",oldPrice:5000,price:3500,imgs:["https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=500","https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500","https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=500","https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=500","https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=500"]},
-{name:"Elegant Silver Watch",oldPrice:8500,price:6500,imgs:["https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=500","https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500","https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=500","https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=500","https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=500"]}
-];
+let watches = [];
 let cart = [];
 let allOrders = [];
 let coverPhoto = "https://i.ibb.co/QF9NpGdG/Whats-App-Image-2026-12-02-at-10-26-51-PM.jpg";
 let selectedWatchIndex = 0;
 let editIndex = -1;
 let adminPass = "1234";
-function getImgs(w){ if(w.imgs) return w.imgs; return ["https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500"]; }
-function calcDisc(oldP,newP){ if(!oldP||oldP<=newP) return 0; return Math.round(((oldP-newP)/oldP)*100); }
+let uploadedLinks = ["","","","",""];
+
+async function loadWatches(){
+  try{
+    let res = await fetch('watches.json?v=' + Date.now());
+    watches = await res.json();
+    document.getElementById('loadingMsg').style.display='none';
+  }catch(e){
+    document.getElementById('loadingMsg').innerText='Could not load watches.json. Please upload watches.json on GitHub.';
+    watches = [{name:"H.S Premium Watch",oldPrice:6500,price:4500,imgs:["https://i.ibb.co/QF9NpGdG/Whats-App-Image-2026-12-02-at-10-26-51-PM.jpg"]}];
+  }
+  display();
+}
+function getImgs(w){ return w.imgs && w.imgs.length ? w.imgs : ["https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500"]; }
+function calcDisc(o,n){ if(!o||o<=n) return 0; return Math.round(((o-n)/o)*100); }
 function openFullscreen(src){ document.getElementById('fullscreenImg').src=src; document.getElementById('fullscreenBox').style.display='flex'; }
 function closeFullscreen(){ document.getElementById('fullscreenBox').style.display='none'; }
 document.getElementById('fullscreenBox').addEventListener('click',function(e){ if(e.target.id=='fullscreenBox') closeFullscreen(); });
 function showPage(p){ document.getElementById('homePage').style.display = p=='home'?'block':'none'; document.getElementById('orderPage').style.display = p=='order'?'block':'none'; document.getElementById('btnHome').classList.toggle('active',p=='home'); document.getElementById('btnOrder').classList.toggle('active',p=='order'); fillOrderDropdown(); window.scrollTo(0,0); }
+
+async function uploadPhotos(){
+  let files = document.getElementById('photoFiles').files;
+  if(!files.length){ alert("Please select photos from Gallery first"); return; }
+  document.getElementById('uploadStatus').innerText = "Uploading " + files.length + " photos... Please wait";
+  uploadedLinks = ["","","","",""];
+  document.getElementById('previewBox').innerHTML = "";
+  for(let i=0;i<Math.min(files.length,5);i++){
+    let fd = new FormData();
+    fd.append('reqtype','fileupload');
+    fd.append('fileToUpload', files[i]);
+    try{
+      let r = await fetch('https://catbox.moe/user/api.php', {method:'POST', body:fd});
+      let link = await r.text();
+      if(link.startsWith('http')){
+        uploadedLinks[i]=link.trim();
+        document.getElementById('wImg'+(i+1)).value = link.trim();
+        document.getElementById('previewBox').innerHTML += `<img src="${link.trim()}">`;
+      } else { throw new Error("fail"); }
+    }catch(err){
+      document.getElementById('uploadStatus').innerText = "Catbox failed for photo " + (i+1) + ". Please upload this photo on imgbb.com / postimages.org and paste its link below.";
+    }
+  }
+  document.getElementById('uploadStatus').innerText = "Upload Done! Links are filled below. If any photo failed, paste imgbb link manually.";
+}
+
 function display(){
-document.getElementById('coverImg').src=coverPhoto;
-let html="";
-watches.forEach((w,i)=>{
-let imgs=getImgs(w);
-let disc=calcDisc(w.oldPrice,w.price);
-let thumbs=imgs.map((im,j)=>`<img src="${im}" class="${j==0?'active':''}" onclick="changeImg(${i},${j},this)">`).join("");
-let oldHtml=w.oldPrice?`<div class="old-price">Rs ${w.oldPrice}</div>`:"";
-let saveHtml=disc>0?`<div class="save">You Save Rs ${w.oldPrice-w.price} (${disc}% OFF)</div>`:"";
-let badge=disc>0?`<div class="discount-badge">-${disc}% OFF</div>`:"";
-html+=`<div class="card">${badge}<img id="main-${i}" src="${imgs[0]}" class="main-img" onclick="openFullscreen('${imgs[0]}')"><div class="thumbs">${thumbs}</div><h3>${w.name}</h3>${oldHtml}<div class="price">Rs ${w.price}</div>${saveHtml}<br><button class="btn btn-gold btn-small" onclick="addToCart(${i})">Add to Cart</button> <button class="btn btn-small" onclick="orderThis(${i})">Order Now</button></div>`;
-});
-document.getElementById('watchList').innerHTML=html;
-let adminHtml="<h3>Manage Watches</h3>";
-watches.forEach((w,i)=>{ adminHtml+=`<div class="admin-row"><span><b>${w.name}</b><br><s>Rs ${w.oldPrice||''}</s> Rs ${w.price}</span><span><button onclick="editWatch(${i})" class="btn btn-blue btn-small" style="margin:0">Edit</button> <button onclick="deleteWatch(${i})" class="btn btn-small" style="background:red;margin:0">Delete</button></span></div>`});
-document.getElementById('adminList').innerHTML=adminHtml;
-let oHtml = allOrders.length==0 ? "No orders yet" : "";
-allOrders.forEach((o,i)=>{ oHtml+=`<div style="border:1px solid #ddd;padding:10px;border-radius:10px;margin-bottom:10px"><b>#${o.id} - ${o.watch} x ${o.qty} = Rs ${o.total}</b><br>Name: ${o.name} | Phone: ${o.phone}<br>Address: ${o.address}, ${o.city}<br>Payment: ${o.pay} | Note: ${o.note||'-'}<br><small>${o.date}</small></div>`});
-document.getElementById('ordersList').innerHTML=oHtml;
-updateCartUI(); fillOrderDropdown();
+  document.getElementById('coverImg').src=coverPhoto;
+  let html="";
+  watches.forEach((w,i)=>{
+    let imgs=getImgs(w);
+    let disc=calcDisc(w.oldPrice,w.price);
+    let thumbs=imgs.map((im,j)=>`<img src="${im}" class="${j==0?'active':''}" onclick="changeImg(${i},${j},this)">`).join("");
+    let oldHtml=w.oldPrice?`<div class="old-price">Rs ${w.oldPrice}</div>`:"";
+    let saveHtml=disc>0?`<div class="save">You Save Rs ${w.oldPrice-w.price} (${disc}% OFF)</div>`:"";
+    let badge=disc>0?`<div class="discount-badge">-${disc}% OFF</div>`:"";
+    html+=`<div class="card">${badge}<img id="main-${i}" src="${imgs[0]}" class="main-img" onclick="openFullscreen('${imgs[0]}')"><div class="thumbs">${thumbs}</div><h3>${w.name}</h3>${oldHtml}<div class="price">Rs ${w.price}</div>${saveHtml}<br><button class="btn btn-gold btn-small" onclick="addToCart(${i})">Add to Cart</button> <button class="btn btn-small" onclick="orderThis(${i})">Order Now</button></div>`;
+  });
+  document.getElementById('watchList').innerHTML=html;
+  let adminHtml="<h3>Manage Watches</h3>";
+  watches.forEach((w,i)=>{ adminHtml+=`<div class="admin-row"><span><b>${w.name}</b><br><s>Rs ${w.oldPrice||''}</s> Rs ${w.price}</span><span><button onclick="editWatch(${i})" class="btn btn-blue btn-small" style="margin:0">Edit</button> <button onclick="deleteWatch(${i})" class="btn btn-small" style="background:red;margin:0">Delete</button></span></div>`});
+  document.getElementById('adminList').innerHTML=adminHtml;
+  let oHtml = allOrders.length==0 ? "No orders yet" : "";
+  allOrders.forEach((o,i)=>{ oHtml+=`<div style="border:1px solid #ddd;padding:10px;border-radius:10px;margin-bottom:10px"><b>#${o.id} - ${o.watch} x ${o.qty} = Rs ${o.total}</b><br>Name: ${o.name} | Phone: ${o.phone}<br>Address: ${o.address}, ${o.city}<br>Payment: ${o.pay} | Note: ${o.note||'-'}<br><small>${o.date}</small></div>`});
+  document.getElementById('ordersList').innerHTML=oHtml;
+  updateCartUI(); fillOrderDropdown();
 }
 function changeImg(i,j,el){ document.getElementById('main-'+i).src=getImgs(watches[i])[j]; document.getElementById('main-'+i).setAttribute('onclick',`openFullscreen('${getImgs(watches[i])[j]}')`); let parent=el.parentElement; parent.querySelectorAll('img').forEach(x=>x.classList.remove('active')); el.classList.add('active'); }
 function showAll(){display()}
@@ -162,12 +211,29 @@ function orderThis(i){ selectedWatchIndex=i; showPage('order'); document.getElem
 function sendEmail(){window.open('mailto:hswatches7860@gmail.com?subject=Order - H.S Watches&body=Hello H.S Watches, I want to order','_blank')}
 function openAdmin(){ let p=prompt("Enter Admin Password"); if(p==adminPass){document.getElementById('adminPanel').style.display='block';window.scrollTo(0,document.body.scrollHeight)} else if(p!=null){alert("Wrong Password")} }
 function closeAdmin(){document.getElementById('adminPanel').style.display='none'}
-function changePassword(){ let oldP=document.getElementById('oldPass').value; let newP=document.getElementById('newPass').value; if(oldP!=adminPass){alert("Current Password is Wrong");return} if(!newP||newP.length<4){alert("New Password must be at least 4 characters");return} adminPass=newP; document.getElementById('oldPass').value=""; document.getElementById('newPass').value=""; alert("Password Changed Successfully! New Password: "+newP+" - Note: Save this password, after refresh it will reset to 1234 unless you update code."); }
-function saveWatch(){ let n=document.getElementById('wName').value; let pr=document.getElementById('wPrice').value; let oldP=document.getElementById('wOld').value; let cover=document.getElementById('wCover').value; if(cover){coverPhoto=cover; document.getElementById('coverImg').src=cover;} let imgs=[]; for(let k=1;k<=5;k++){let v=document.getElementById('wImg'+k).value; if(v) imgs.push(v)} if(imgs.length==0) imgs=["https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500"]; if(!n||!pr){alert("Please enter Name and New Price");return} if(editIndex>=0){ watches[editIndex]={name:n,oldPrice:oldP?parseInt(oldP):parseInt(pr),price:parseInt(pr),imgs:imgs}; alert("Watch Updated Successfully!"); } else { watches.push({name:n,oldPrice:oldP?parseInt(oldP):parseInt(pr),price:parseInt(pr),imgs:imgs}); alert("Watch Added Successfully!"); } cancelEdit(); display(); }
+function changePassword(){ let oldP=document.getElementById('oldPass').value; let newP=document.getElementById('newPass').value; if(oldP!=adminPass){alert("Current Password is Wrong");return} if(!newP||newP.length<4){alert("New Password must be at least 4 characters");return} adminPass=newP; document.getElementById('oldPass').value=""; document.getElementById('newPass').value=""; alert("Password Changed Successfully!"); }
+function saveWatch(){
+  let n=document.getElementById('wName').value; let pr=document.getElementById('wPrice').value; let oldP=document.getElementById('wOld').value; let cover=document.getElementById('wCover').value;
+  if(cover){coverPhoto=cover; document.getElementById('coverImg').src=cover;}
+  let imgs=[]; for(let k=1;k<=5;k++){let v=document.getElementById('wImg'+k).value; if(v) imgs.push(v)}
+  if(imgs.length==0) imgs=["https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500"];
+  if(!n||!pr){alert("Please enter Name and New Price");return}
+  if(editIndex>=0){ watches[editIndex]={name:n,oldPrice:oldP?parseInt(oldP):parseInt(pr),price:parseInt(pr),imgs:imgs}; alert("Watch Updated Successfully!"); } else { watches.push({name:n,oldPrice:oldP?parseInt(oldP):parseInt(pr),price:parseInt(pr),imgs:imgs}); alert("Watch Added Successfully!"); }
+  cancelEdit(); display();
+  document.getElementById('downloadBox').style.display='block';
+  document.getElementById('downloadBox').scrollIntoView();
+}
+function downloadJSON(){
+  let blob = new Blob([JSON.stringify(watches, null, 2)], {type:'application/json'});
+  let a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'watches.json';
+  a.click();
+}
 function editWatch(i){ editIndex=i; let w=watches[i]; let imgs=getImgs(w); document.getElementById('formTitle').innerText="Edit Watch - "+w.name; document.getElementById('wName').value=w.name; document.getElementById('wOld').value=w.oldPrice||""; document.getElementById('wPrice').value=w.price; for(let k=1;k<=5;k++){ document.getElementById('wImg'+k).value=imgs[k-1]||""; } document.getElementById('saveBtn').innerText="Update Watch"; document.getElementById('cancelEditBtn').style.display='inline-block'; window.scrollTo(0,0); document.getElementById('adminPanel').scrollIntoView(); }
-function cancelEdit(){ editIndex=-1; document.getElementById('formTitle').innerText="Add New Watch"; document.getElementById('saveBtn').innerText="Add Watch"; document.getElementById('cancelEditBtn').style.display='none'; ["wName","wPrice","wOld","wCover","wImg1","wImg2","wImg3","wImg4","wImg5"].forEach(id=>document.getElementById(id).value=""); }
+function cancelEdit(){ editIndex=-1; document.getElementById('formTitle').innerText="Add New Watch"; document.getElementById('saveBtn').innerText="Add Watch"; document.getElementById('cancelEditBtn').style.display='none'; ["wName","wPrice","wOld","wCover","wImg1","wImg2","wImg3","wImg4","wImg5"].forEach(id=>document.getElementById(id).value=""); document.getElementById('photoFiles').value=""; document.getElementById('previewBox').innerHTML=""; }
 function updateCover(){ let c=document.getElementById('wCover').value; if(!c){alert("Please enter Cover Link");return} coverPhoto=c; document.getElementById('coverImg').src=c; alert("Cover Updated!"); }
-function deleteWatch(i){if(confirm("Delete this watch?")){watches.splice(i,1);display()}}
+function deleteWatch(i){if(confirm("Delete this watch?")){watches.splice(i,1);display(); document.getElementById('downloadBox').style.display='block';}}
 function addToCart(i){ cart.push({...watches[i]}); updateCartUI(); alert(watches[i].name+" Added to Cart!"); }
 function updateCartUI(){ document.getElementById('cartCount').innerText=cart.length; let html=""; let total=0; cart.forEach((w,i)=>{ total+=parseInt(w.price); html+=`<div class="cart-item"><span>${w.name} - Rs ${w.price}</span><button onclick="removeCart(${i})" style="background:red;color:#fff;border:none;padding:5px 10px;border-radius:10px">X</button></div>`}); document.getElementById('cartItems').innerHTML=html||"Cart is empty"; document.getElementById('cartTotal').innerText="Total: Rs "+total; }
 function removeCart(i){cart.splice(i,1); updateCartUI();}
@@ -181,7 +247,7 @@ document.getElementById('oQty').addEventListener('change',updatePriceShow);
 document.querySelectorAll('input[name="oPay"]').forEach(r=>r.addEventListener('change',e=>{ document.getElementById('jazzInfo2').style.display = e.target.value=="JazzCash" ? "block":"none"; }));
 function placeDirectOrder(){ let wi=document.getElementById('oWatch').value; let qty=parseInt(document.getElementById('oQty').value); let name=document.getElementById('oName').value.trim(); let phone=document.getElementById('oPhone').value.trim(); let addr=document.getElementById('oAddress').value.trim(); let city=document.getElementById('oCity').value; let pay=document.querySelector('input[name="oPay"]:checked').value; let note=document.getElementById('oNote').value.trim(); if(wi===""||!name||!phone||!addr||!city){alert("Please fill all required details - Name, Phone, Address, City");return} let w=watches[wi]; let total=w.price*qty; let orderId="HS"+Math.floor(1000+Math.random()*9000); let order={id:orderId,watch:w.name,qty:qty,total:total,name:name,phone:phone,address:addr,city:city,pay:pay,note:note,date:new Date().toLocaleString()}; allOrders.push(order); document.getElementById('orderFormBox').style.display='none'; document.getElementById('orderSuccess').style.display='block'; document.getElementById('orderIdText').innerText="Order ID: "+orderId+" | Total: Rs "+total+" | Payment: "+pay; let msg=`Hello H.S Watches! NEW WEBSITE ORDER:%0AOrder ID: ${orderId}%0AWatch: ${w.name}%0AQty: ${qty}%0ATotal: Rs ${total}%0AName: ${name}%0APhone: ${phone}%0AAddress: ${addr}, ${city}%0APayment: ${pay}%0ANote: ${note}`; window.open(`https://wa.me/923137336339?text=${msg}`,'_blank'); cart=[]; updateCartUI(); display(); }
 function clearOrders(){ if(confirm("Delete all orders?")){ allOrders=[]; display(); } }
-display();
+loadWatches();
 </script>
 </body>
 </html>
