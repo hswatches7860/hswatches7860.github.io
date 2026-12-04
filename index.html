@@ -46,11 +46,11 @@ label{font-weight:bold;font-size:14px}
 .fullscreen img{max-width:95%;max-height:85%;border-radius:10px;object-fit:contain}
 .fullscreen button{background:#fff;border:none;padding:10px 20px;border-radius:20px;margin-top:15px;cursor:pointer;font-weight:bold}
 .admin-card{background:#f9f9f9;border:1px solid #ddd;padding:15px;border-radius:10px;margin-bottom:12px}
-.admin-card b{color:#111}
 .badge-new{background:green;color:#fff;padding:3px 8px;border-radius:10px;font-size:12px}
 .badge-done{background:#888;color:#fff;padding:3px 8px;border-radius:10px;font-size:12px}
 .social-bar{background:#000;text-align:center;padding:10px}
 .social-bar a{color:#fff;margin:0 10px;text-decoration:none;font-weight:bold}
+.arrow-btn{background:#d4af37 !important;border:none;padding:15px 18px !important;border-radius:50% !important;font-size:22px !important;cursor:pointer;font-weight:bold;margin-top:0 !important}
 </style>
 </head>
 <body>
@@ -101,14 +101,12 @@ label{font-weight:bold;font-size:14px}
 <p style="text-align:center;font-size:13px;color:#888">Cash on Delivery All Over Pakistan | Free Delivery | Delivery 2-7 Days</p>
 </div>
 </div>
-
-<!-- ADMIN PANEL -->
 <div id="adminPage">
 <h2 style="text-align:center">🔐 H.S Watches - Admin Panel</h2>
 <div id="adminLogin">
 <label>Admin Password *</label><input id="adminPass" type="password" placeholder="Password dalen">
 <button class="btn btn-gold btn-big" onclick="checkAdmin()">Login to Admin</button>
-<p style="text-align:center;font-size:13px;color:#888">Password: hs7860 - Isko bad me change kar lena</p>
+<p style="text-align:center;font-size:13px;color:#888">Password: hs7860</p>
 </div>
 <div id="adminContent" style="display:none">
 <div style="display:flex;gap:10px;flex-wrap:wrap">
@@ -119,19 +117,31 @@ label{font-weight:bold;font-size:14px}
 <h3>Total Orders: <span id="adminTotal">0</span> | Total Sale: Rs <span id="adminSale">0</span></h3>
 <input id="adminSearch" placeholder="Search - Naam, Phone, City, Watch..." oninput="loadAdminOrders()">
 <div id="adminList"></div>
-<p style="font-size:13px;color:#888;text-align:center">Note: Ye Admin Panel isi mobile/browser me orders save karta hai. Har order ka Email bhi Gmail pe ayega - Wo hi asli record hai. Agar dusre mobile se order aye to Gmail se check karo.</p>
+<p style="font-size:13px;color:#888;text-align:center">Note: Ye Admin Panel isi mobile/browser me orders save karta hai. Har order ka Email bhi Gmail pe ayega - Wo hi asli record hai.</p>
 </div>
 </div>
-
 </div>
-<div class="fullscreen" id="fullscreenBox"><img id="fullscreenImg" src=""><button onclick="closeFullscreen()">Close</button></div>
-<footer>© 2026 H.S Watches | Faisalabad, Pakistan<br> Email: <a href="mailto:hswatches7860@gmail.com">hswatches7860@gmail.com</a><br> 03137336339 | Free Delivery | Cash on Delivery Available<br>Follow Us: TikTok @hswatches.pk | Instagram @hswatches.pk</footer>
+<!-- FULLSCREEN WITH SWIPE / LEFT-RIGHT -->
+<div class="fullscreen" id="fullscreenBox">
+<div style="color:#fff;font-size:14px;margin-bottom:10px" id="fullscreenCount">1 / 3</div>
+<div style="display:flex;align-items:center;gap:10px;width:100%;justify-content:center">
+<button class="arrow-btn" onclick="prevFullImg()">‹</button>
+<img id="fullscreenImg" src="">
+<button class="arrow-btn" onclick="nextFullImg()">›</button>
+</div>
+<div style="display:flex;gap:8px;margin-top:12px" id="fullscreenDots"></div>
+<p style="color:#aaa;font-size:12px;margin:8px 0">Swipe karo ya ‹ › dabao - Next photo dekho</p>
+<button onclick="closeFullscreen()">Close</button>
+</div>
+<footer>© 2026 H.S Watches | Faisalabad, Pakistan<br> Email: <a href="mailto:hswatches7860@gmail.com">hswatches7860@gmail.com</a><br> 03137336339 | Free Delivery | Cash on Delivery Available<br>Follow Us: TikTok @hswatches.pk | Instagram @hswatches.pk<br>Website: https://hswatches7860.github.io/</footer>
 <script>
 let watches = [];
 let cart = [];
 let coverPhoto = "https://i.ibb.co/QF9NpGdG/Whats-App-Image-2026-12-02-at-10-26-51-PM.jpg";
 let selectedWatchIndex = 0;
 const ADMIN_PASSWORD = "hs7860";
+// *** CALLMEBOT API KEY YAHAN DALO - Jab mil jaye to "123456" ki jagah apni key likh dena ***
+const CALLMEBOT_APIKEY = "123456";
 async function loadWatches(){
   try{
     let res = await fetch('watches.json?v=' + Date.now());
@@ -145,8 +155,47 @@ async function loadWatches(){
 }
 function getImgs(w){ return w.imgs && w.imgs.length ? w.imgs : ["https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500"]; }
 function calcDisc(o,n){ if(!o||o<=n) return 0; return Math.round(((o-n)/o)*100); }
-function openFullscreen(src){ document.getElementById('fullscreenImg').src=src; document.getElementById('fullscreenBox').style.display='flex'; }
+// ===== FULLSCREEN SWIPE SYSTEM =====
+let fullWatchIndex = 0;
+let fullImgIndex = 0;
+let fullImgs = [];
+function openFullscreen(src, watchIndex, imgIndex){
+  if(watchIndex !== undefined && watches[watchIndex]){
+    fullWatchIndex = watchIndex;
+    fullImgIndex = imgIndex || 0;
+    fullImgs = getImgs(watches[watchIndex]);
+  } else {
+    fullImgs = [src];
+    fullImgIndex = 0;
+  }
+  showFullImg();
+  document.getElementById('fullscreenBox').style.display='flex';
+}
+function showFullImg(){
+  document.getElementById('fullscreenImg').src = fullImgs[fullImgIndex];
+  document.getElementById('fullscreenCount').innerText = (fullImgIndex+1) + " / " + fullImgs.length;
+  let dots = "";
+  fullImgs.forEach((im,i)=>{ dots += `<span onclick="goFullImg(${i})" style="width:10px;height:10px;border-radius:50%;display:inline-block;background:${i==fullImgIndex?'#d4af37':'#555'};cursor:pointer"></span>`; });
+  document.getElementById('fullscreenDots').innerHTML = dots;
+}
+function nextFullImg(){ fullImgIndex = (fullImgIndex + 1) % fullImgs.length; showFullImg(); }
+function prevFullImg(){ fullImgIndex = (fullImgIndex - 1 + fullImgs.length) % fullImgs.length; showFullImg(); }
+function goFullImg(i){ fullImgIndex = i; showFullImg(); }
 function closeFullscreen(){ document.getElementById('fullscreenBox').style.display='none'; }
+document.addEventListener('keydown', function(e){
+  if(document.getElementById('fullscreenBox').style.display=='flex'){
+    if(e.key=='ArrowRight') nextFullImg();
+    if(e.key=='ArrowLeft') prevFullImg();
+    if(e.key=='Escape') closeFullscreen();
+  }
+});
+let touchStartX = 0, touchEndX = 0;
+document.getElementById('fullscreenBox').addEventListener('touchstart', function(e){ touchStartX = e.changedTouches[0].screenX; });
+document.getElementById('fullscreenBox').addEventListener('touchend', function(e){
+  touchEndX = e.changedTouches[0].screenX;
+  if(touchEndX < touchStartX - 50) nextFullImg();
+  if(touchEndX > touchStartX + 50) prevFullImg();
+});
 function showPage(p){
   document.getElementById('homePage').style.display = p=='home'?'block':'none';
   document.getElementById('orderPage').style.display = p=='order'?'block':'none';
@@ -167,7 +216,7 @@ function display(){
     let oldHtml=w.oldPrice?`<div class="old-price">Rs ${w.oldPrice}</div>`:"";
     let saveHtml=disc>0?`<div class="save">You Save Rs ${w.oldPrice-w.price} (${disc}% OFF)</div>`:"";
     let badge=disc>0?`<div class="discount-badge">-${disc}% OFF</div>`:"";
-    html+=`<div class="card">${badge}<img id="main-${i}" src="${imgs[0]}" class="main-img" onclick="openFullscreen('${imgs[0]}')"><div class="thumbs">${thumbs}</div><h3>${w.name}</h3>${oldHtml}<div class="price">Rs ${w.price}</div>${saveHtml}<br><button class="btn btn-gold btn-small" onclick="addToCart(${i})">Add to Cart</button> <button class="btn btn-small" onclick="orderThis(${i})">Order Now</button></div>`;
+    html+=`<div class="card">${badge}<img id="main-${i}" src="${imgs[0]}" class="main-img" onclick="openFullscreen('${imgs[0]}', ${i}, 0)"><div class="thumbs">${thumbs}</div><h3>${w.name}</h3>${oldHtml}<div class="price">Rs ${w.price}</div>${saveHtml}<br><button class="btn btn-gold btn-small" onclick="addToCart(${i})">Add to Cart</button> <button class="btn btn-small" onclick="orderThis(${i})">Order Now</button></div>`;
   });
   document.getElementById('watchList').innerHTML=html;
   updateCartUI(); fillOrderDropdown();
@@ -186,14 +235,8 @@ function updatePriceShow(){ let wi=document.getElementById('oWatch').value; let 
 document.getElementById('oWatch').addEventListener('change',updatePriceShow);
 document.getElementById('oQty').addEventListener('change',updatePriceShow);
 document.querySelectorAll('input[name="oPay"]').forEach(r=>r.addEventListener('change',e=>{ document.getElementById('easyInfo').style.display = e.target.value=="EasyPaisa" ? "block":"none"; }));
-
-// ===== ORDER + GMAIL + ADMIN =====
 function getAllOrders(){ try{ return JSON.parse(localStorage.getItem('hs_orders')||'[]'); }catch(e){ return []; } }
-function saveOrderToAdmin(order){
-  let all = getAllOrders();
-  all.unshift(order);
-  localStorage.setItem('hs_orders', JSON.stringify(all));
-}
+function saveOrderToAdmin(order){ let all = getAllOrders(); all.unshift(order); localStorage.setItem('hs_orders', JSON.stringify(all)); }
 function placeDirectOrder(){
   let wi=document.getElementById('oWatch').value;
   let qty=parseInt(document.getElementById('oQty').value);
@@ -204,22 +247,17 @@ function placeDirectOrder(){
   let pay=document.querySelector('input[name="oPay"]:checked').value;
   let note=document.getElementById('oNote').value.trim();
   if(wi===""||!name||!phone||!addr||!city){alert("Please fill all required details");return}
-  if(wi==="custom"){
-    let msg=`Hello H.S Watches! ORDER ON WHATSAPP:%0AName: ${name}%0APhone: ${phone}%0AAddress: ${addr}, ${city}%0AQty: ${qty}%0APayment: ${pay}%0ANote: ${note}`;
-    window.open(`https://wa.me/923137336339?text=${msg}`,'_blank'); return;
-  }
+  if(wi==="custom"){ let msg=`Hello H.S Watches! ORDER ON WHATSAPP:%0AName: ${name}%0APhone: ${phone}%0AAddress: ${addr}, ${city}%0AQty: ${qty}%0APayment: ${pay}%0ANote: ${note}`; window.open(`https://wa.me/923137336339?text=${msg}`,'_blank'); return; }
   let w=watches[wi]; let total=w.price*qty;
   let orderId="HS"+Math.floor(1000+Math.random()*9000);
   let orderObj = {id:orderId, watch:w.name, qty:qty, total:total, name:name, phone:phone, address:addr, city:city, pay:pay, note:note, date:new Date().toLocaleString('en-PK'), status:'New'};
-  // 1. Save in Admin Panel
   saveOrderToAdmin(orderObj);
-  // 2. Send Email to Gmail via FormSubmit
-  fetch("https://formsubmit.co/ajax/hswatches7860@gmail.com", {
-    method:"POST",
-    headers:{"Content-Type":"application/json","Accept":"application/json"},
-    body: JSON.stringify({subject:"NEW ORDER "+orderId+" - "+w.name, OrderID:orderId, Watch:w.name, Qty:qty, Total:"Rs "+total, Name:name, Phone:phone, Address:addr+", "+city, Payment:pay, Note:note, Date:orderObj.date})
-  }).catch(()=>{});
-  // 3. Show Success + Open WhatsApp for customer
+  fetch("https://formsubmit.co/ajax/hswatches7860@gmail.com", { method:"POST", headers:{"Content-Type":"application/json","Accept":"application/json"}, body: JSON.stringify({subject:"NEW ORDER "+orderId+" - "+w.name, OrderID:orderId, Watch:w.name, Qty:qty, Total:"Rs "+total, Name:name, Phone:phone, Address:addr+", "+city, Payment:pay, Note:note, Date:orderObj.date}) }).catch(()=>{});
+  // WhatsApp Auto Msg - CallMeBot - API Key dalne ke baad chalega
+  if(CALLMEBOT_APIKEY !== "123456"){
+    let autoMsg = "NEW ORDER " + orderId + " | " + w.name + " x" + qty + " = Rs " + total + " | Name: " + name + " | Phone: " + phone + " | Address: " + addr + ", " + city + " | Payment: " + pay;
+    fetch("https://api.callmebot.com/whatsapp.php?phone=923137336339&text=" + encodeURIComponent(autoMsg) + "&apikey=" + CALLMEBOT_APIKEY).catch(()=>{});
+  }
   document.getElementById('orderFormBox').style.display='none';
   document.getElementById('orderSuccess').style.display='block';
   document.getElementById('orderIdText').innerText="Order ID: "+orderId+" | Total: Rs "+total+" | Payment: "+pay;
@@ -227,15 +265,7 @@ function placeDirectOrder(){
   window.open(`https://wa.me/923137336339?text=${msg}`,'_blank');
   cart=[]; updateCartUI(); display();
 }
-// ===== ADMIN FUNCTIONS =====
-function checkAdmin(){
-  let p = document.getElementById('adminPass').value;
-  if(p === ADMIN_PASSWORD){
-    document.getElementById('adminLogin').style.display='none';
-    document.getElementById('adminContent').style.display='block';
-    loadAdminOrders();
-  } else { alert("Wrong Password!"); }
-}
+function checkAdmin(){ let p = document.getElementById('adminPass').value; if(p === ADMIN_PASSWORD){ document.getElementById('adminLogin').style.display='none'; document.getElementById('adminContent').style.display='block'; loadAdminOrders(); } else { alert("Wrong Password!"); } }
 function loadAdminOrders(){
   let all = getAllOrders();
   let q = (document.getElementById('adminSearch') ? document.getElementById('adminSearch').value.toLowerCase() : "");
@@ -243,10 +273,7 @@ function loadAdminOrders(){
   let totalSale = all.reduce((s,o)=> s + (parseInt(o.total)||0), 0);
   document.getElementById('adminTotal').innerText = all.length;
   document.getElementById('adminSale').innerText = totalSale;
-  if(filtered.length===0){
-    document.getElementById('adminList').innerHTML = "<p style='text-align:center;color:#888'>Abhi koi order nahi hai. Jab customer order karega yahan aa jayega. Gmail pe bhi ayega.</p>";
-    return;
-  }
+  if(filtered.length===0){ document.getElementById('adminList').innerHTML = "<p style='text-align:center;color:#888'>Abhi koi order nahi hai. Jab customer order karega yahan aa jayega. Gmail pe bhi ayega.</p>"; return; }
   let html = "";
   filtered.forEach((o,idx)=>{
     let realIdx = all.indexOf(o);
