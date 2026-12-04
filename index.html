@@ -31,8 +31,9 @@ header p{color:#d4af37;margin:5px 0 0}
 .btn-small{padding:8px 12px;font-size:13px}
 .btn-big{width:100%;padding:14px;font-size:16px}
 .btn-green{background:#25D366;color:#fff}
+.btn-red{background:#e74c3c;color:#fff}
 .cart-btn{position:fixed;bottom:15px;left:15px;background:#d4af37;color:#111;border:none;padding:12px 18px;border-radius:20px;cursor:pointer;font-weight:bold;z-index:99}
-#cartPanel,#orderPage{display:none;background:#fff;padding:20px;border-radius:12px;margin-top:20px}
+#cartPanel,#orderPage,#adminPage{display:none;background:#fff;padding:20px;border-radius:12px;margin-top:20px}
 #homePage{display:block}
 input,select,textarea{width:100%;padding:11px;margin:8px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box;font-size:15px}
 footer{text-align:center;padding:20px;color:#888}
@@ -44,18 +45,31 @@ label{font-weight:bold;font-size:14px}
 .fullscreen{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.95);display:none;justify-content:center;align-items:center;z-index:999;flex-direction:column}
 .fullscreen img{max-width:95%;max-height:85%;border-radius:10px;object-fit:contain}
 .fullscreen button{background:#fff;border:none;padding:10px 20px;border-radius:20px;margin-top:15px;cursor:pointer;font-weight:bold}
+.admin-card{background:#f9f9f9;border:1px solid #ddd;padding:15px;border-radius:10px;margin-bottom:12px}
+.admin-card b{color:#111}
+.badge-new{background:green;color:#fff;padding:3px 8px;border-radius:10px;font-size:12px}
+.badge-done{background:#888;color:#fff;padding:3px 8px;border-radius:10px;font-size:12px}
+.social-bar{background:#000;text-align:center;padding:10px}
+.social-bar a{color:#fff;margin:0 10px;text-decoration:none;font-weight:bold}
 </style>
 </head>
 <body>
 <header><h1>H.S WATCHES</h1><p>Premium & Luxury Watches in Pakistan</p></header>
+<div class="social-bar">
+<a href="https://tiktok.com/@hswatches.pk">🎵 TikTok</a>
+<a href="https://instagram.com/hswatches.pk">📸 Instagram</a>
+<a href="https://facebook.com/hswatches.pk">📘 Facebook</a>
+<a href="https://wa.me/923137336339">💬 WhatsApp</a>
+</div>
 <div class="nav">
 <button id="btnHome" class="active" onclick="showPage('home')">Home</button>
 <button id="btnOrder" onclick="showPage('order')">Order Now</button>
 <button onclick="openCart()">Cart (<span id="cartCount">0</span>)</button>
+<button onclick="showPage('admin')">Admin</button>
 </div>
 <div id="homePage">
 <img class="cover" src="https://i.ibb.co/QF9NpGdG/Whats-App-Image-2026-12-02-at-10-26-51-PM.jpg" id="coverImg" onclick="openFullscreen(this.src)">
-<div class="cover-text">BIG SALE - Free Delivery | Cash On Delivery Available All Over Pakistan</div>
+<div class="cover-text">BIG SALE - Rs.1200 to Rs.1599 Only | 50% OFF | COD All Pakistan | Delivery 2 to 7 Days</div>
 <div class="container">
 <div style="text-align:center;margin:10px 0">
 <button class="btn" onclick="showAll()">All Watches</button>
@@ -72,7 +86,7 @@ label{font-weight:bold;font-size:14px}
 <h2 style="text-align:center">Direct Order Form - H.S Watches</h2>
 <p style="text-align:center;color:#666">Fill the form, your order will be confirmed. We will contact you on WhatsApp.</p>
 <button class="btn btn-green btn-big" onclick="customOrder()" style="margin-bottom:15px">Order on WhatsApp</button>
-<div class="order-success" id="orderSuccess"><h2>Order Received!</h2><p>Thank You! Your order has been received.</p><p id="orderIdText"></p><p>We will confirm you soon from <b>03137336339</b> via WhatsApp / Call.</p><button class="btn btn-gold" onclick="showPage('home')">Continue Shopping</button></div>
+<div class="order-success" id="orderSuccess"><h2>Order Received!</h2><p>Thank You! Your order has been received.</p><p id="orderIdText"></p><p style="color:red;font-weight:bold;">WhatsApp khula hai - Wahan SEND button zaroor dabayen taake apka order confirm ho jaye!</p><p>We will confirm you soon from <b>03137336339</b> via WhatsApp / Call.</p><button class="btn btn-gold" onclick="showPage('home')">Continue Shopping</button></div>
 <div id="orderFormBox">
 <label>1. Select Watch *</label><select id="oWatch"></select>
 <label>2. Quantity *</label><select id="oQty"><option value="1">1 Piece</option><option value="2">2 Pieces</option><option value="3">3 Pieces</option><option value="4">4 Pieces</option><option value="5">5 Pieces</option></select>
@@ -82,19 +96,42 @@ label{font-weight:bold;font-size:14px}
 <label>5. Full Address *</label><textarea id="oAddress" placeholder="House, Street, Area"></textarea>
 <label>6. City *</label><select id="oCity"><option value="">Select City</option><option>Faisalabad</option><option>Lahore</option><option>Karachi</option><option>Islamabad</option><option>Rawalpindi</option><option>Multan</option><option>Hyderabad</option><option>Peshawar</option><option>Quetta</option><option>Other</option></select>
 <label>7. Payment Method *</label>
-<div class="payment-box"><label><input type="radio" name="oPay" value="Cash on Delivery" checked style="width:auto"> Cash on Delivery (COD) - Pay at Home</label><br><br><label><input type="radio" name="oPay" value="EasyPaisa" style="width:auto"> EasyPaisa - 03137336339 (H.S Watches)</label><p id="easyInfo" style="display:none;color:green;font-size:13px">Send payment on EasyPaisa and send screenshot on WhatsApp 03137336339.</p><label style="margin-top:10px;display:block">Order Note (Optional) - Apni pasand wali watch ke liye yahan likhen</label><input id="oNote" placeholder="e.g Apni pasand wali watch chahiye, Gift packing"></div>
+<div class="payment-box"><label><input type="radio" name="oPay" value="Cash on Delivery" checked style="width:auto"> Cash on Delivery (COD) - Pay at Home</label><br><br><label><input type="radio" name="oPay" value="EasyPaisa" style="width:auto"> EasyPaisa - 03137336339 (H.S Watches)</label><p id="easyInfo" style="display:none;color:green;font-size:13px">Send payment on EasyPaisa and send screenshot on WhatsApp 03137336339.</p><label style="margin-top:10px;display:block">Order Note (Optional)</label><input id="oNote" placeholder="e.g Apni pasand wali watch chahiye, Gift packing"></div>
 <button class="btn btn-gold btn-big" onclick="placeDirectOrder()">Confirm Order - Place Order</button>
 <p style="text-align:center;font-size:13px;color:#888">Cash on Delivery All Over Pakistan | Free Delivery | Delivery 2-7 Days</p>
 </div>
 </div>
+
+<!-- ADMIN PANEL -->
+<div id="adminPage">
+<h2 style="text-align:center">🔐 H.S Watches - Admin Panel</h2>
+<div id="adminLogin">
+<label>Admin Password *</label><input id="adminPass" type="password" placeholder="Password dalen">
+<button class="btn btn-gold btn-big" onclick="checkAdmin()">Login to Admin</button>
+<p style="text-align:center;font-size:13px;color:#888">Password: hs7860 - Isko bad me change kar lena</p>
+</div>
+<div id="adminContent" style="display:none">
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+<button class="btn btn-gold" onclick="loadAdminOrders()">🔄 Refresh Orders</button>
+<button class="btn btn-red" onclick="clearAllOrders()">🗑️ All Clear</button>
+<button class="btn" onclick="exportOrders()">📥 Copy All Orders</button>
+</div>
+<h3>Total Orders: <span id="adminTotal">0</span> | Total Sale: Rs <span id="adminSale">0</span></h3>
+<input id="adminSearch" placeholder="Search - Naam, Phone, City, Watch..." oninput="loadAdminOrders()">
+<div id="adminList"></div>
+<p style="font-size:13px;color:#888;text-align:center">Note: Ye Admin Panel isi mobile/browser me orders save karta hai. Har order ka Email bhi Gmail pe ayega - Wo hi asli record hai. Agar dusre mobile se order aye to Gmail se check karo.</p>
+</div>
+</div>
+
 </div>
 <div class="fullscreen" id="fullscreenBox"><img id="fullscreenImg" src=""><button onclick="closeFullscreen()">Close</button></div>
-<footer>© 2026 H.S Watches | Faisalabad, Pakistan<br> Email: <a href="mailto:hswatches7860@gmail.com">hswatches7860@gmail.com</a><br> 03137336339 | Free Delivery | Cash on Delivery Available</footer>
+<footer>© 2026 H.S Watches | Faisalabad, Pakistan<br> Email: <a href="mailto:hswatches7860@gmail.com">hswatches7860@gmail.com</a><br> 03137336339 | Free Delivery | Cash on Delivery Available<br>Follow Us: TikTok @hswatches.pk | Instagram @hswatches.pk</footer>
 <script>
 let watches = [];
 let cart = [];
 let coverPhoto = "https://i.ibb.co/QF9NpGdG/Whats-App-Image-2026-12-02-at-10-26-51-PM.jpg";
 let selectedWatchIndex = 0;
+const ADMIN_PASSWORD = "hs7860";
 async function loadWatches(){
   try{
     let res = await fetch('watches.json?v=' + Date.now());
@@ -110,7 +147,15 @@ function getImgs(w){ return w.imgs && w.imgs.length ? w.imgs : ["https://images.
 function calcDisc(o,n){ if(!o||o<=n) return 0; return Math.round(((o-n)/o)*100); }
 function openFullscreen(src){ document.getElementById('fullscreenImg').src=src; document.getElementById('fullscreenBox').style.display='flex'; }
 function closeFullscreen(){ document.getElementById('fullscreenBox').style.display='none'; }
-function showPage(p){ document.getElementById('homePage').style.display = p=='home'?'block':'none'; document.getElementById('orderPage').style.display = p=='order'?'block':'none'; document.getElementById('btnHome').classList.toggle('active',p=='home'); document.getElementById('btnOrder').classList.toggle('active',p=='order'); fillOrderDropdown(); window.scrollTo(0,0); }
+function showPage(p){
+  document.getElementById('homePage').style.display = p=='home'?'block':'none';
+  document.getElementById('orderPage').style.display = p=='order'?'block':'none';
+  document.getElementById('adminPage').style.display = p=='admin'?'block':'none';
+  document.getElementById('btnHome').classList.toggle('active',p=='home');
+  document.getElementById('btnOrder').classList.toggle('active',p=='order');
+  if(p=='admin') loadAdminOrders();
+  fillOrderDropdown(); window.scrollTo(0,0);
+}
 function customOrder(){ let msg=`Hello H.S Watches! Mujhe Order on WhatsApp karna hai.%0A%0AWatch ka naam / photo bhej raha hun:%0A%0AMera Naam:%0AMera City:%0AQuantity:`; window.open(`https://wa.me/923137336339?text=${msg}`,'_blank'); }
 function display(){
   document.getElementById('coverImg').src=coverPhoto;
@@ -136,12 +181,85 @@ function removeCart(i){cart.splice(i,1); updateCartUI();}
 function openCart(){ document.getElementById('cartPanel').style.display='block'; window.scrollTo(0,document.body.scrollHeight); updateCartUI(); }
 function closeCart(){document.getElementById('cartPanel').style.display='none'}
 function goToOrderFromCart(){ if(cart.length==0){alert("Cart is empty");return} let idx = watches.findIndex(w=>w.name==cart[0].name); if(idx>=0){ selectedWatchIndex=idx; } showPage('order'); document.getElementById('oQty').value = cart.length; updatePriceShow(); }
-function fillOrderDropdown(){ let sel=document.getElementById('oWatch'); sel.innerHTML=""; watches.forEach((w,i)=>{ sel.innerHTML+=`<option value="${i}">${w.name} - Rs ${w.price}</option>`}); sel.innerHTML+=`<option value="custom">Order on WhatsApp - Apni Pasand Wali (WhatsApp pe batayen)</option>`; sel.value=selectedWatchIndex; updatePriceShow(); }
+function fillOrderDropdown(){ let sel=document.getElementById('oWatch'); if(!sel) return; sel.innerHTML=""; watches.forEach((w,i)=>{ sel.innerHTML+=`<option value="${i}">${w.name} - Rs ${w.price}</option>`}); sel.innerHTML+=`<option value="custom">Order on WhatsApp - Apni Pasand Wali (WhatsApp pe batayen)</option>`; sel.value=selectedWatchIndex; updatePriceShow(); }
 function updatePriceShow(){ let wi=document.getElementById('oWatch').value; let q=document.getElementById('oQty').value; if(wi==="custom"){ document.getElementById('oPriceShow').innerText="Order on WhatsApp - Price WhatsApp pe confirm hogi"; return; } if(wi===""||!watches[wi]) return; let w=watches[wi]; let total=w.price*q; document.getElementById('oPriceShow').innerText=`Total: Rs ${total} ( ${w.name} x ${q} )`; }
 document.getElementById('oWatch').addEventListener('change',updatePriceShow);
 document.getElementById('oQty').addEventListener('change',updatePriceShow);
 document.querySelectorAll('input[name="oPay"]').forEach(r=>r.addEventListener('change',e=>{ document.getElementById('easyInfo').style.display = e.target.value=="EasyPaisa" ? "block":"none"; }));
-function placeDirectOrder(){ let wi=document.getElementById('oWatch').value; let qty=parseInt(document.getElementById('oQty').value); let name=document.getElementById('oName').value.trim(); let phone=document.getElementById('oPhone').value.trim(); let addr=document.getElementById('oAddress').value.trim(); let city=document.getElementById('oCity').value; let pay=document.querySelector('input[name="oPay"]:checked').value; let note=document.getElementById('oNote').value.trim(); if(wi===""||!name||!phone||!addr||!city){alert("Please fill all required details");return} if(wi==="custom"){ let msg=`Hello H.S Watches! ORDER ON WHATSAPP:%0AName: ${name}%0APhone: ${phone}%0AAddress: ${addr}, ${city}%0AQty: ${qty}%0APayment: ${pay}%0ANote: ${note}`; window.open(`https://wa.me/923137336339?text=${msg}`,'_blank'); return; } let w=watches[wi]; let total=w.price*qty; let orderId="HS"+Math.floor(1000+Math.random()*9000); document.getElementById('orderFormBox').style.display='none'; document.getElementById('orderSuccess').style.display='block'; document.getElementById('orderIdText').innerText="Order ID: "+orderId+" | Total: Rs "+total+" | Payment: "+pay; let msg=`Hello H.S Watches! NEW WEBSITE ORDER:%0AOrder ID: ${orderId}%0AWatch: ${w.name}%0AQty: ${qty}%0ATotal: Rs ${total}%0AName: ${name}%0APhone: ${phone}%0AAddress: ${addr}, ${city}%0APayment: ${pay}%0ANote: ${note}`; window.open(`https://wa.me/923137336339?text=${msg}`,'_blank'); cart=[]; updateCartUI(); display(); }
+
+// ===== ORDER + GMAIL + ADMIN =====
+function getAllOrders(){ try{ return JSON.parse(localStorage.getItem('hs_orders')||'[]'); }catch(e){ return []; } }
+function saveOrderToAdmin(order){
+  let all = getAllOrders();
+  all.unshift(order);
+  localStorage.setItem('hs_orders', JSON.stringify(all));
+}
+function placeDirectOrder(){
+  let wi=document.getElementById('oWatch').value;
+  let qty=parseInt(document.getElementById('oQty').value);
+  let name=document.getElementById('oName').value.trim();
+  let phone=document.getElementById('oPhone').value.trim();
+  let addr=document.getElementById('oAddress').value.trim();
+  let city=document.getElementById('oCity').value;
+  let pay=document.querySelector('input[name="oPay"]:checked').value;
+  let note=document.getElementById('oNote').value.trim();
+  if(wi===""||!name||!phone||!addr||!city){alert("Please fill all required details");return}
+  if(wi==="custom"){
+    let msg=`Hello H.S Watches! ORDER ON WHATSAPP:%0AName: ${name}%0APhone: ${phone}%0AAddress: ${addr}, ${city}%0AQty: ${qty}%0APayment: ${pay}%0ANote: ${note}`;
+    window.open(`https://wa.me/923137336339?text=${msg}`,'_blank'); return;
+  }
+  let w=watches[wi]; let total=w.price*qty;
+  let orderId="HS"+Math.floor(1000+Math.random()*9000);
+  let orderObj = {id:orderId, watch:w.name, qty:qty, total:total, name:name, phone:phone, address:addr, city:city, pay:pay, note:note, date:new Date().toLocaleString('en-PK'), status:'New'};
+  // 1. Save in Admin Panel
+  saveOrderToAdmin(orderObj);
+  // 2. Send Email to Gmail via FormSubmit
+  fetch("https://formsubmit.co/ajax/hswatches7860@gmail.com", {
+    method:"POST",
+    headers:{"Content-Type":"application/json","Accept":"application/json"},
+    body: JSON.stringify({subject:"NEW ORDER "+orderId+" - "+w.name, OrderID:orderId, Watch:w.name, Qty:qty, Total:"Rs "+total, Name:name, Phone:phone, Address:addr+", "+city, Payment:pay, Note:note, Date:orderObj.date})
+  }).catch(()=>{});
+  // 3. Show Success + Open WhatsApp for customer
+  document.getElementById('orderFormBox').style.display='none';
+  document.getElementById('orderSuccess').style.display='block';
+  document.getElementById('orderIdText').innerText="Order ID: "+orderId+" | Total: Rs "+total+" | Payment: "+pay;
+  let msg=`Hello H.S Watches! NEW WEBSITE ORDER:%0AOrder ID: ${orderId}%0AWatch: ${w.name}%0AQty: ${qty}%0ATotal: Rs ${total}%0AName: ${name}%0APhone: ${phone}%0AAddress: ${addr}, ${city}%0APayment: ${pay}%0ANote: ${note}`;
+  window.open(`https://wa.me/923137336339?text=${msg}`,'_blank');
+  cart=[]; updateCartUI(); display();
+}
+// ===== ADMIN FUNCTIONS =====
+function checkAdmin(){
+  let p = document.getElementById('adminPass').value;
+  if(p === ADMIN_PASSWORD){
+    document.getElementById('adminLogin').style.display='none';
+    document.getElementById('adminContent').style.display='block';
+    loadAdminOrders();
+  } else { alert("Wrong Password!"); }
+}
+function loadAdminOrders(){
+  let all = getAllOrders();
+  let q = (document.getElementById('adminSearch') ? document.getElementById('adminSearch').value.toLowerCase() : "");
+  let filtered = all.filter(o => (o.name+" "+o.phone+" "+o.city+" "+o.watch+" "+o.id).toLowerCase().includes(q));
+  let totalSale = all.reduce((s,o)=> s + (parseInt(o.total)||0), 0);
+  document.getElementById('adminTotal').innerText = all.length;
+  document.getElementById('adminSale').innerText = totalSale;
+  if(filtered.length===0){
+    document.getElementById('adminList').innerHTML = "<p style='text-align:center;color:#888'>Abhi koi order nahi hai. Jab customer order karega yahan aa jayega. Gmail pe bhi ayega.</p>";
+    return;
+  }
+  let html = "";
+  filtered.forEach((o,idx)=>{
+    let realIdx = all.indexOf(o);
+    let badge = o.status==='New' ? '<span class="badge-new">NEW</span>' : '<span class="badge-done">DONE</span>';
+    html += `<div class="admin-card">${badge} <b>${o.id}</b> - ${o.date}<br><br><b>Watch:</b> ${o.watch} x ${o.qty} = Rs ${o.total}<br><b>Name:</b> ${o.name}<br><b>Phone:</b> <a href="tel:${o.phone}">${o.phone}</a> | <a href="https://wa.me/92${o.phone.replace(/^0/,'').replace(/[^0-9]/g,'')}">WhatsApp</a><br><b>Address:</b> ${o.address}, ${o.city}<br><b>Payment:</b> ${o.pay}<br><b>Note:</b> ${o.note||'-'}<br><br><button class="btn btn-green btn-small" onclick="markDone(${realIdx})">✅ Mark Done</button> <button class="btn btn-red btn-small" onclick="deleteOrder(${realIdx})">Delete</button> <button class="btn btn-small" onclick="callCustomer('${o.phone}')">📞 Call</button></div>`;
+  });
+  document.getElementById('adminList').innerHTML = html;
+}
+function markDone(i){ let all=getAllOrders(); all[i].status='Done'; localStorage.setItem('hs_orders',JSON.stringify(all)); loadAdminOrders(); }
+function deleteOrder(i){ if(!confirm("Delete this order?")) return; let all=getAllOrders(); all.splice(i,1); localStorage.setItem('hs_orders',JSON.stringify(all)); loadAdminOrders(); }
+function clearAllOrders(){ if(!confirm("Sari orders delete karni hain?")) return; localStorage.removeItem('hs_orders'); loadAdminOrders(); }
+function exportOrders(){ let all=getAllOrders(); let txt = all.map(o=> `${o.id} | ${o.watch} x${o.qty} Rs ${o.total} | ${o.name} ${o.phone} ${o.address}, ${o.city} | ${o.pay} | ${o.date}`).join("\n"); navigator.clipboard.writeText(txt).then(()=>alert("Orders copy ho gayi - WhatsApp/Notes me paste kar lo")); }
+function callCustomer(p){ window.open("tel:"+p); }
 loadWatches();
 </script>
 </body>
