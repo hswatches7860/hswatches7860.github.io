@@ -86,7 +86,7 @@ label{font-weight:bold;font-size:14px}
 <h2 style="text-align:center">Direct Order Form - H.S Watches</h2>
 <p style="text-align:center;color:#666">Fill the form, your order will be confirmed. We will contact you on WhatsApp.</p>
 <button class="btn btn-green btn-big" onclick="customOrder()" style="margin-bottom:15px">Order on WhatsApp</button>
-<div class="order-success" id="orderSuccess"><h2>Order Received!</h2><p>Thank You! Your order has been received.</p><p id="orderIdText"></p><p style="color:red;font-weight:bold;">WhatsApp khula hai - Wahan SEND button zaroor dabayen taake apka order confirm ho jaye!</p><p>We will confirm you soon from <b>03137336339</b> via WhatsApp / Call.</p><button class="btn btn-gold" onclick="showPage('home')">Continue Shopping</button></div>
+<div class="order-success" id="orderSuccess"><h2>Order Received!</h2><p>Thank You! Your order has been received.</p><p id="orderIdText"></p><p style="color:red;font-weight:bold;">WhatsApp is open - Please press SEND button to confirm your order!</p><p>We will confirm you soon from <b>03137336339</b> via WhatsApp / Call.</p><button class="btn btn-gold" onclick="showPage('home')">Continue Shopping</button></div>
 <div id="orderFormBox">
 <label>1. Select Watch *</label><select id="oWatch"></select>
 <label>2. Quantity *</label><select id="oQty"><option value="1">1 Piece</option><option value="2">2 Pieces</option><option value="3">3 Pieces</option><option value="4">4 Pieces</option><option value="5">5 Pieces</option></select>
@@ -117,11 +117,10 @@ label{font-weight:bold;font-size:14px}
 <h3>Total Orders: <span id="adminTotal">0</span> | Total Sale: Rs <span id="adminSale">0</span></h3>
 <input id="adminSearch" placeholder="Search - Naam, Phone, City, Watch..." oninput="loadAdminOrders()">
 <div id="adminList"></div>
-<p style="font-size:13px;color:#888;text-align:center">Note: Ye Admin Panel isi mobile/browser me orders save karta hai. Har order ka Email bhi Gmail pe ayega - Wo hi asli record hai.</p>
+<p style="font-size:13px;color:#888;text-align:center">Note: This Admin Panel saves orders in this mobile/browser only. Email on Gmail is the real record.</p>
 </div>
 </div>
 </div>
-<!-- FULLSCREEN - BACK BUTTON KE SATH -->
 <div class="fullscreen" id="fullscreenBox" onclick="if(event.target==this) closeFullscreen()">
 <button onclick="closeFullscreen()" style="position:absolute;top:15px;right:15px;background:red !important;color:#fff !important;font-size:22px !important;padding:10px 17px !important;border-radius:50% !important;margin:0 !important;z-index:1001;">✕</button>
 <button onclick="closeFullscreen()" style="position:absolute;top:15px;left:15px;background:#fff !important;color:#000 !important;font-size:14px !important;padding:10px 15px !important;border-radius:20px !important;margin:0 !important;z-index:1001;">⬅ Back</button>
@@ -132,8 +131,8 @@ label{font-weight:bold;font-size:14px}
 <button class="arrow-btn" onclick="nextFullImg()">›</button>
 </div>
 <div style="display:flex;gap:8px;margin-top:12px" id="fullscreenDots"></div>
-<p style="color:#aaa;font-size:12px;margin:8px 0">Swipe karo ya ‹ › dabao - Next photo dekho</p>
-<p style="color:#fff;font-size:13px;margin:0">Back ke liye ✕ dabao ya bahar kali jagah pe click karo</p>
+<p style="color:#aaa;font-size:12px;margin:8px 0">Swipe or press ‹ › to see next photo</p>
+<p style="color:#fff;font-size:13px;margin:0">Press ✕ or click outside to go back</p>
 <button onclick="closeFullscreen()">Close</button>
 </div>
 <footer>© 2026 H.S Watches | Faisalabad, Pakistan<br> Email: <a href="mailto:hswatches7860@gmail.com">hswatches7860@gmail.com</a><br> 03137336339 | Free Delivery | Cash on Delivery Available<br>Follow Us: TikTok @h.s.watches89 | Instagram @hswatches7860 | Facebook H.S Watches<br>Website: https://hswatches7860.github.io/</footer>
@@ -206,7 +205,7 @@ function showPage(p){
   if(p=='admin') loadAdminOrders();
   fillOrderDropdown(); window.scrollTo(0,0);
 }
-function customOrder(){ let msg=`Hello H.S Watches! Mujhe Order on WhatsApp karna hai.%0A%0AWatch ka naam / photo bhej raha hun:%0A%0AMera Naam:%0AMera City:%0AQuantity:`; window.open(`https://wa.me/923137336339?text=${msg}`,'_blank'); }
+function customOrder(){ let msg=`Hello H.S Watches! I want to Order on WhatsApp.%0A%0AWatch name / photo:%0A%0AMy Name:%0AMy City:%0AQuantity:`; window.open(`https://wa.me/923137336339?text=${msg}`,'_blank'); }
 function display(){
   document.getElementById('coverImg').src=coverPhoto;
   let html="";
@@ -231,8 +230,8 @@ function removeCart(i){cart.splice(i,1); updateCartUI();}
 function openCart(){ document.getElementById('cartPanel').style.display='block'; window.scrollTo(0,document.body.scrollHeight); updateCartUI(); }
 function closeCart(){document.getElementById('cartPanel').style.display='none'}
 function goToOrderFromCart(){ if(cart.length==0){alert("Cart is empty");return} let idx = watches.findIndex(w=>w.name==cart[0].name); if(idx>=0){ selectedWatchIndex=idx; } showPage('order'); document.getElementById('oQty').value = cart.length; updatePriceShow(); }
-function fillOrderDropdown(){ let sel=document.getElementById('oWatch'); if(!sel) return; sel.innerHTML=""; watches.forEach((w,i)=>{ sel.innerHTML+=`<option value="${i}">${w.name} - Rs ${w.price}</option>`}); sel.innerHTML+=`<option value="custom">Order on WhatsApp - Apni Pasand Wali (WhatsApp pe batayen)</option>`; sel.value=selectedWatchIndex; updatePriceShow(); }
-function updatePriceShow(){ let wi=document.getElementById('oWatch').value; let q=document.getElementById('oQty').value; if(wi==="custom"){ document.getElementById('oPriceShow').innerText="Order on WhatsApp - Price WhatsApp pe confirm hogi"; return; } if(wi===""||!watches[wi]) return; let w=watches[wi]; let total=w.price*q; document.getElementById('oPriceShow').innerText=`Total: Rs ${total} ( ${w.name} x ${q} )`; }
+function fillOrderDropdown(){ let sel=document.getElementById('oWatch'); if(!sel) return; sel.innerHTML=""; watches.forEach((w,i)=>{ sel.innerHTML+=`<option value="${i}">${w.name} - Rs ${w.price}</option>`}); sel.innerHTML+=`<option value="custom">Order on WhatsApp - Tell on WhatsApp</option>`; sel.value=selectedWatchIndex; updatePriceShow(); }
+function updatePriceShow(){ let wi=document.getElementById('oWatch').value; let q=document.getElementById('oQty').value; if(wi==="custom"){ document.getElementById('oPriceShow').innerText="Order on WhatsApp - Price will confirm on WhatsApp"; return; } if(wi===""||!watches[wi]) return; let w=watches[wi]; let total=w.price*q; document.getElementById('oPriceShow').innerText=`Total: Rs ${total} ( ${w.name} x ${q} )`; }
 document.getElementById('oWatch').addEventListener('change',updatePriceShow);
 document.getElementById('oQty').addEventListener('change',updatePriceShow);
 document.querySelectorAll('input[name="oPay"]').forEach(r=>r.addEventListener('change',e=>{ document.getElementById('easyInfo').style.display = e.target.value=="EasyPaisa" ? "block":"none"; }));
@@ -253,7 +252,7 @@ function placeDirectOrder(){
   let orderId="HS"+Math.floor(1000+Math.random()*9000);
   let orderObj = {id:orderId, watch:w.name, qty:qty, total:total, name:name, phone:phone, address:addr, city:city, pay:pay, note:note, date:new Date().toLocaleString('en-PK'), status:'New'};
   saveOrderToAdmin(orderObj);
-  fetch("https://formsubmit.co/ajax/hswatches7860@gmail.com", { method:"POST", headers:{"Content-Type":"application/json","Accept":"application/json"}, body: JSON.stringify({subject:"NEW ORDER "+orderId+" - "+w.name, OrderID:orderId, Watch:w.name, Qty:qty, Total:"Rs "+total, Name:name, Phone:phone, Address:addr+", "+city, Payment:pay, Note:note, Date:orderObj.date}) }).catch(()=>{});
+  fetch("https://formsubmit.co/hswatches7860@gmail.com", { method:"POST", headers:{"Content-Type":"application/json","Accept":"application/json"}, body: JSON.stringify({_subject:"NEW ORDER "+orderId+" - "+w.name, _captcha:"false", _template:"table", OrderID:orderId, Watch:w.name, Qty:qty, Total:"Rs "+total, Name:name, Phone:phone, Address:addr+", "+city, Payment:pay, Note:note, Date:orderObj.date}) }).catch(()=>{});
   if(CALLMEBOT_APIKEY !== "123456"){
     let autoMsg = "NEW ORDER " + orderId + " | " + w.name + " x" + qty + " = Rs " + total + " | Name: " + name + " | Phone: " + phone + " | Address: " + addr + ", " + city + " | Payment: " + pay;
     fetch("https://api.callmebot.com/whatsapp.php?phone=923137336339&text=" + encodeURIComponent(autoMsg) + "&apikey=" + CALLMEBOT_APIKEY).catch(()=>{});
@@ -273,7 +272,7 @@ function loadAdminOrders(){
   let totalSale = all.reduce((s,o)=> s + (parseInt(o.total)||0), 0);
   document.getElementById('adminTotal').innerText = all.length;
   document.getElementById('adminSale').innerText = totalSale;
-  if(filtered.length===0){ document.getElementById('adminList').innerHTML = "<p style='text-align:center;color:#888'>Abhi koi order nahi hai. Jab customer order karega yahan aa jayega. Gmail pe bhi ayega.</p>"; return; }
+  if(filtered.length===0){ document.getElementById('adminList').innerHTML = "<p style='text-align:center;color:#888'>No orders yet. When customer orders, it will show here. Email will also come on Gmail.</p>"; return; }
   let html = "";
   filtered.forEach((o,idx)=>{
     let realIdx = all.indexOf(o);
@@ -284,8 +283,8 @@ function loadAdminOrders(){
 }
 function markDone(i){ let all=getAllOrders(); all[i].status='Done'; localStorage.setItem('hs_orders',JSON.stringify(all)); loadAdminOrders(); }
 function deleteOrder(i){ if(!confirm("Delete this order?")) return; let all=getAllOrders(); all.splice(i,1); localStorage.setItem('hs_orders',JSON.stringify(all)); loadAdminOrders(); }
-function clearAllOrders(){ if(!confirm("Sari orders delete karni hain?")) return; localStorage.removeItem('hs_orders'); loadAdminOrders(); }
-function exportOrders(){ let all=getAllOrders(); let txt = all.map(o=> `${o.id} | ${o.watch} x${o.qty} Rs ${o.total} | ${o.name} ${o.phone} ${o.address}, ${o.city} | ${o.pay} | ${o.date}`).join("\n"); navigator.clipboard.writeText(txt).then(()=>alert("Orders copy ho gayi - WhatsApp/Notes me paste kar lo")); }
+function clearAllOrders(){ if(!confirm("Delete all orders?")) return; localStorage.removeItem('hs_orders'); loadAdminOrders(); }
+function exportOrders(){ let all=getAllOrders(); let txt = all.map(o=> `${o.id} | ${o.watch} x${o.qty} Rs ${o.total} | ${o.name} ${o.phone} ${o.address}, ${o.city} | ${o.pay} | ${o.date}`).join("\n"); navigator.clipboard.writeText(txt).then(()=>alert("Orders copied - Paste in WhatsApp/Notes")); }
 function callCustomer(p){ window.open("tel:"+p); }
 loadWatches();
 </script>
