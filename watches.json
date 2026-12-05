@@ -19,8 +19,8 @@
   },
   {
     "name": "Refame Gold Silver Black Dial Premium",
-    "oldPrice": 2999,
-    "price": 1899,
+    "oldPrice": 3999,
+    "price": 2199,
     "imgs": ["w4a.jpeg", "w4b.jpeg"]
   },
   {
@@ -68,7 +68,7 @@
   {
     "name": "Refaye Silver Chain White Dial Premium",
     "oldPrice": 3999,
-    "price": 1999,
+    "price": 2099,
     "imgs": ["w12a.jpeg", "w12b.jpeg"]
   }
 ]
