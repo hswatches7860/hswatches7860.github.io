@@ -55,9 +55,7 @@ label{font-weight:bold;font-size:14px}
 </head>
 <body>
 <header><h1>H.S WATCHES</h1><p>Premium & Luxury Watches in Pakistan</p></header>
-<div class="social-bar">
-<a href="https://wa.me/923137336339">💬 WhatsApp</a>
-</div>
+<div class="social-bar"><a href="https://wa.me/923137336339">💬 WhatsApp</a></div>
 <div class="nav">
 <button id="btnHome" class="active" onclick="showPage('home')">Home</button>
 <button id="btnOrder" onclick="showPage('order')">Order Now</button>
@@ -202,9 +200,8 @@ function showPage(p){
     document.getElementById('orderFormBox').style.display='block';
     document.getElementById('orderSuccess').style.display='none';
     if(cart.length>0){
-      let cartNames = cart.map(c=>c.name+" (Rs "+c.price+")").join(" + ");
+      let cartNames = cart.map(c=>c.name+" x"+(c.qty||1)+" = Rs "+(c.price*(c.qty||1))).join(" + ");
       document.getElementById('oNote').value = "Cart: "+cartNames;
-      document.getElementById('oQty').value = cart.length;
     }
   }
   if(p=='admin') loadAdminOrders();
@@ -229,14 +226,40 @@ function display(){
 function changeImg(i,j,el){ document.getElementById('main-'+i).src=getImgs(watches[i])[j]; let parent=el.parentElement; parent.querySelectorAll('img').forEach(x=>x.classList.remove('active')); el.classList.add('active'); }
 function showAll(){display()}
 function orderThis(i){ selectedWatchIndex=i; showPage('order'); document.getElementById('oWatch').value=i; updatePriceShow(); }
-function addToCart(i){ cart.push({...watches[i]}); updateCartUI(); alert(watches[i].name+" Added to Cart!"); }
-function updateCartUI(){ document.getElementById('cartCount').innerText=cart.length; let html=""; let total=0; cart.forEach((w,i)=>{ total+=parseInt(w.price); html+=`<div class="cart-item"><span>${w.name} - Rs ${w.price}</span><button onclick="removeCart(${i})" style="background:red;color:#fff;border:none;padding:5px 10px;border-radius:10px">X</button></div>`}); document.getElementById('cartItems').innerHTML=html||"Cart is empty"; document.getElementById('cartTotal').innerText="Total: Rs "+total; }
+function addToCart(i){
+  let existing = cart.find(c => c.name === watches[i].name);
+  if(existing){ existing.qty = (existing.qty||1)+1; }
+  else { let n={...watches[i]}; n.qty=1; cart.push(n); }
+  updateCartUI(); alert(watches[i].name+" Added to Cart!");
+}
+function updateCartUI(){
+  document.getElementById('cartCount').innerText = cart.reduce((s,c)=>s+(c.qty||1),0);
+  let html=""; let total=0;
+  cart.forEach((w,i)=>{
+    let q=w.qty||1; total+=parseInt(w.price)*q;
+    html+=`<div class="cart-item"><span>${w.name} - Rs ${w.price} x ${q} = Rs ${w.price*q}</span><div><button onclick="changeQty(${i},1)" style="background:green;color:#fff;border:none;padding:5px 10px;border-radius:10px">+</button> <button onclick="changeQty(${i},-1)" style="background:orange;color:#fff;border:none;padding:5px 10px;border-radius:10px">-</button> <button onclick="removeCart(${i})" style="background:red;color:#fff;border:none;padding:5px 10px;border-radius:10px">X</button></div></div>`
+  });
+  document.getElementById('cartItems').innerHTML=html||"Cart is empty";
+  document.getElementById('cartTotal').innerText="Total: Rs "+total;
+}
+function changeQty(i,diff){ cart[i].qty=(cart[i].qty||1)+diff; if(cart[i].qty<=0) cart.splice(i,1); updateCartUI(); }
 function removeCart(i){cart.splice(i,1); updateCartUI();}
 function openCart(){ document.getElementById('cartPanel').style.display='block'; window.scrollTo(0,document.body.scrollHeight); updateCartUI(); }
 function closeCart(){document.getElementById('cartPanel').style.display='none'}
-function goToOrderFromCart(){ if(cart.length==0){alert("Cart is empty");return} let idx = watches.findIndex(w=>w.name==cart[0].name); if(idx>=0){ selectedWatchIndex=idx; } showPage('order'); document.getElementById('oQty').value = cart.length; updatePriceShow(); }
+function goToOrderFromCart(){ if(cart.length==0){alert("Cart is empty");return} showPage('order'); updatePriceShow(); }
 function fillOrderDropdown(){ let sel=document.getElementById('oWatch'); if(!sel) return; sel.innerHTML=""; watches.forEach((w,i)=>{ sel.innerHTML+=`<option value="${i}">${w.name} - Rs ${w.price}</option>`}); sel.innerHTML+=`<option value="custom">Order on WhatsApp - Tell on WhatsApp</option>`; sel.value=selectedWatchIndex; updatePriceShow(); }
-function updatePriceShow(){ let wi=document.getElementById('oWatch').value; let q=document.getElementById('oQty').value; if(wi==="custom"){ document.getElementById('oPriceShow').innerText="Order on WhatsApp - Price will confirm on WhatsApp"; return; } if(wi===""||!watches[wi]) return; let w=watches[wi]; let total=w.price*q; document.getElementById('oPriceShow').innerText=`Total: Rs ${total} ( ${w.name} x ${q} )`; }
+function updatePriceShow(){
+  let wi=document.getElementById('oWatch').value; let q=document.getElementById('oQty').value;
+  if(cart.length>0){
+    let ct = cart.reduce((s,c)=>s+parseInt(c.price)*(c.qty||1),0);
+    let cn = cart.map(c=>c.name+" x"+(c.qty||1)).join(" + ");
+    document.getElementById('oPriceShow').innerText=`Cart Total: Rs ${ct} ( ${cn} )`;
+    return;
+  }
+  if(wi==="custom"){ document.getElementById('oPriceShow').innerText="Order on WhatsApp - Price will confirm on WhatsApp"; return; }
+  if(wi===""||!watches[wi]) return;
+  let w=watches[wi]; let total=w.price*q; document.getElementById('oPriceShow').innerText=`Total: Rs ${total} ( ${w.name} x ${q} )`;
+}
 document.getElementById('oWatch').addEventListener('change',updatePriceShow);
 document.getElementById('oQty').addEventListener('change',updatePriceShow);
 document.querySelectorAll('input[name="oPay"]').forEach(r=>r.addEventListener('change',e=>{ document.getElementById('easyInfo').style.display = e.target.value=="EasyPaisa" ? "block":"none"; }));
@@ -255,34 +278,36 @@ function placeDirectOrder(){
   let wName = wi==="custom" ? "Custom / WhatsApp Order" : watches[wi].name;
   let wPrice = wi==="custom" ? 0 : watches[wi].price;
   let total = wPrice*qty;
-  if(cart.length>1){
-    wName = cart.map(c=>c.name).join(" + ");
-    total = cart.reduce((s,c)=>s+parseInt(c.price),0);
-    qty = cart.length;
+  if(cart.length>0){
+    wName = cart.map(c=> c.name + " x" + (c.qty||1)).join(" + ");
+    total = cart.reduce((s,c)=> s + (parseInt(c.price)*(c.qty||1)), 0);
+    qty = cart.reduce((s,c)=> s + (c.qty||1), 0);
   }
   let orderId="HS"+Math.floor(1000+Math.random()*9000);
   let orderObj = {id:orderId, watch:wName, qty:qty, total:total, name:name, phone:phone, address:addr, city:city, pay:pay, note:note, date:new Date().toLocaleString('en-PK'), status:'New'};
   saveOrderToAdmin(orderObj);
-  // --- WEB3FORMS FIXED - AB EMAIL PAKKA AAYEGA ---
-  let fd = new FormData();
-  fd.append("access_key", "f649cd27-1828-4238-aef7-2071b433e243");
-  fd.append("subject", "NEW ORDER " + orderId + " - " + wName);
-  fd.append("from_name", "H.S Watches Website");
-  fd.append("email", "hswatches7860@gmail.com");
-  fd.append("message", "NEW ORDER RECEIVED!\n\nOrder ID: " + orderId + "\nWatch: " + wName + "\nQty: " + qty + "\nTotal: Rs " + total + "\nName: " + name + "\nPhone: " + phone + "\nAddress: " + addr + ", " + city + "\nPayment: " + pay + "\nNote: " + note + "\nDate: " + orderObj.date);
-  fd.append("OrderID", orderId);
-  fd.append("Watch", wName);
-  fd.append("Qty", qty);
-  fd.append("Total", "Rs " + total);
-  fd.append("Name", name);
-  fd.append("Phone", phone);
-  fd.append("Address", addr + ", " + city);
-  fd.append("Payment", pay);
-  fd.append("Note", note);
-  fetch("https://api.web3forms.com/submit", {method:"POST", body: fd})
+  // --- WEB3FORMS FINAL FIX - JSON MODE ---
+  let emailData = {
+    access_key: "f649cd27-1828-4238-aef7-2071b433e243",
+    subject: "NEW ORDER " + orderId + " - " + wName,
+    from_name: "H.S Watches Website",
+    email: "hswatches7860@gmail.com",
+    message: "NEW ORDER RECEIVED!\n\nOrder ID: " + orderId + "\nWatch: " + wName + "\nQty: " + qty + "\nTotal: Rs " + total + "\nName: " + name + "\nPhone: " + phone + "\nAddress: " + addr + ", " + city + "\nPayment: " + pay + "\nNote: " + note + "\nDate: " + orderObj.date,
+    OrderID: orderId,
+    Watch: wName,
+    Qty: qty,
+    Total: "Rs " + total,
+    Name: name,
+    Phone: phone,
+    Address: addr + ", " + city,
+    Payment: pay,
+    Note: note,
+    botcheck: false
+  };
+  fetch("https://api.web3forms.com/submit", {method:"POST", headers:{"Content-Type":"application/json","Accept":"application/json"}, body: JSON.stringify(emailData)})
   .then(res => res.json())
-  .then(data => console.log("Email Sent!", data))
-  .catch((e) => console.log("Email Failed", e));
+  .then(data => { console.log("Web3Forms Result:", data); if(data.success){ console.log("Email Sent OK"); } else { alert("Email Error: " + data.message); } })
+  .catch((e) => { console.log("Email Failed", e); alert("Email Failed - Check Internet"); });
   if(wi==="custom"){ let msg=`Hello H.S Watches! ORDER ON WHATSAPP:%0AName: ${name}%0APhone: ${phone}%0AAddress: ${addr}, ${city}%0AQty: ${qty}%0APayment: ${pay}%0ANote: ${note}`; window.open(`https://wa.me/923137336339?text=${msg}`,'_blank'); document.getElementById('orderFormBox').style.display='none'; document.getElementById('orderSuccess').style.display='block'; document.getElementById('orderIdText').innerText="Order ID: "+orderId+" | Total: Rs "+total+" | Payment: "+pay; return; }
   if(CALLMEBOT_APIKEY !== "123456"){
     let autoMsg = "NEW ORDER " + orderId + " | " + wName + " x" + qty + " = Rs " + total + " | Name: " + name + " | Phone: " + phone + " | Address: " + addr + ", " + city + " | Payment: " + pay;
