@@ -246,20 +246,23 @@ function placeDirectOrder(){
   let pay=document.querySelector('input[name="oPay"]:checked').value;
   let note=document.getElementById('oNote').value.trim();
   if(wi===""||!name||!phone||!addr||!city){alert("Please fill all required details");return}
-  if(wi==="custom"){ let msg=`Hello H.S Watches! ORDER ON WHATSAPP:%0AName: ${name}%0APhone: ${phone}%0AAddress: ${addr}, ${city}%0AQty: ${qty}%0APayment: ${pay}%0ANote: ${note}`; window.open(`https://wa.me/923137336339?text=${msg}`,'_blank'); return; }
-  let w=watches[wi]; let total=w.price*qty;
+  let wName = wi==="custom" ? "Custom / WhatsApp Order" : watches[wi].name;
+  let wPrice = wi==="custom" ? 0 : watches[wi].price;
+  let total = wPrice*qty;
   let orderId="HS"+Math.floor(1000+Math.random()*9000);
-  let orderObj = {id:orderId, watch:w.name, qty:qty, total:total, name:name, phone:phone, address:addr, city:city, pay:pay, note:note, date:new Date().toLocaleString('en-PK'), status:'New'};
+  let orderObj = {id:orderId, watch:wName, qty:qty, total:total, name:name, phone:phone, address:addr, city:city, pay:pay, note:note, date:new Date().toLocaleString('en-PK'), status:'New'};
   saveOrderToAdmin(orderObj);
-  fetch("https://formsubmit.co/ajax/hswatches7860@gmail.com", { method:"POST", headers:{"Content-Type":"application/json","Accept":"application/json"}, body: JSON.stringify({_subject:"NEW ORDER "+orderId+" - "+w.name, _captcha:"false", _template:"table", OrderID:orderId, Watch:w.name, Qty:qty, Total:"Rs "+total, Name:name, Phone:phone, Address:addr+", "+city, Payment:pay, Note:note, Date:orderObj.date}) }).then(r=>r.json()).then(d=>console.log("Email Sent",d)).catch((e)=>{console.log("Email Failed",e)});
+  // FIXED: Email ab Custom ke liye bhi jayega - pehle bhej rahe hain, phir WhatsApp khulega
+  fetch("https://formsubmit.co/ajax/hswatches7860@gmail.com", { method:"POST", headers:{"Content-Type":"application/json","Accept":"application/json"}, body: JSON.stringify({_subject:"NEW ORDER "+orderId+" - "+wName, _captcha:"false", _template:"table", _replyto:"hswatches7860@gmail.com", OrderID:orderId, Watch:wName, Qty:qty, Total:"Rs "+total, Name:name, Phone:phone, Address:addr+", "+city, Payment:pay, Note:note, Date:orderObj.date}) }).then(r=>r.json()).then(d=>console.log("Email Sent",d)).catch((e)=>{console.log("Email Failed",e)});
+  if(wi==="custom"){ let msg=`Hello H.S Watches! ORDER ON WHATSAPP:%0AName: ${name}%0APhone: ${phone}%0AAddress: ${addr}, ${city}%0AQty: ${qty}%0APayment: ${pay}%0ANote: ${note}`; window.open(`https://wa.me/923137336339?text=${msg}`,'_blank'); document.getElementById('orderFormBox').style.display='none'; document.getElementById('orderSuccess').style.display='block'; document.getElementById('orderIdText').innerText="Order ID: "+orderId+" | Total: Rs "+total+" | Payment: "+pay; return; }
   if(CALLMEBOT_APIKEY !== "123456"){
-    let autoMsg = "NEW ORDER " + orderId + " | " + w.name + " x" + qty + " = Rs " + total + " | Name: " + name + " | Phone: " + phone + " | Address: " + addr + ", " + city + " | Payment: " + pay;
+    let autoMsg = "NEW ORDER " + orderId + " | " + wName + " x" + qty + " = Rs " + total + " | Name: " + name + " | Phone: " + phone + " | Address: " + addr + ", " + city + " | Payment: " + pay;
     fetch("https://api.callmebot.com/whatsapp.php?phone=923137336339&text=" + encodeURIComponent(autoMsg) + "&apikey=" + CALLMEBOT_APIKEY).catch(()=>{});
   }
   document.getElementById('orderFormBox').style.display='none';
   document.getElementById('orderSuccess').style.display='block';
   document.getElementById('orderIdText').innerText="Order ID: "+orderId+" | Total: Rs "+total+" | Payment: "+pay;
-  let msg=`Hello H.S Watches! NEW WEBSITE ORDER:%0AOrder ID: ${orderId}%0AWatch: ${w.name}%0AQty: ${qty}%0ATotal: Rs ${total}%0AName: ${name}%0APhone: ${phone}%0AAddress: ${addr}, ${city}%0APayment: ${pay}%0ANote: ${note}`;
+  let msg=`Hello H.S Watches! NEW WEBSITE ORDER:%0AOrder ID: ${orderId}%0AWatch: ${wName}%0AQty: ${qty}%0ATotal: Rs ${total}%0AName: ${name}%0APhone: ${phone}%0AAddress: ${addr}, ${city}%0APayment: ${pay}%0ANote: ${note}`;
   window.open(`https://wa.me/923137336339?text=${msg}`,'_blank');
   cart=[]; updateCartUI(); display();
 }
