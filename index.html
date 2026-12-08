@@ -106,7 +106,6 @@ label{font-weight:bold;font-size:14px}
 <div id="adminLogin">
 <label>Admin Password *</label><input id="adminPass" type="password" placeholder="Password">
 <button class="btn btn-gold btn-big" onclick="checkAdmin()">Login to Admin</button>
-<p style="text-align:center;font-size:13px;color:#888"></p>
 </div>
 <div id="adminContent" style="display:none">
 <div style="display:flex;gap:10px;flex-wrap:wrap">
@@ -117,7 +116,7 @@ label{font-weight:bold;font-size:14px}
 <h3>Total Orders: <span id="adminTotal">0</span> | Total Sale: Rs <span id="adminSale">0</span></h3>
 <input id="adminSearch" placeholder="Search - Naam, Phone, City, Watch..." oninput="loadAdminOrders()">
 <div id="adminList"></div>
-<p style="font-size:13px;color:#888;text-align:center">Note: This Admin Panel saves orders in this mobile/browser only. Email on Gmail is the real record.</p>
+<p style="font-size:13px;color:#888;text-align:center">Note: Real record Gmail (hswatches7860@gmail.com) + WhatsApp hai. Admin sirf isi mobile pe dikhega jahan order kiya gaya tha.</p>
 </div>
 </div>
 </div>
@@ -252,7 +251,7 @@ function placeDirectOrder(){
   let orderId="HS"+Math.floor(1000+Math.random()*9000);
   let orderObj = {id:orderId, watch:w.name, qty:qty, total:total, name:name, phone:phone, address:addr, city:city, pay:pay, note:note, date:new Date().toLocaleString('en-PK'), status:'New'};
   saveOrderToAdmin(orderObj);
-  fetch("https://formsubmit.co/hswatches7860@gmail.com", { method:"POST", headers:{"Content-Type":"application/json","Accept":"application/json"}, body: JSON.stringify({_subject:"NEW ORDER "+orderId+" - "+w.name, _captcha:"false", _template:"table", OrderID:orderId, Watch:w.name, Qty:qty, Total:"Rs "+total, Name:name, Phone:phone, Address:addr+", "+city, Payment:pay, Note:note, Date:orderObj.date}) }).catch(()=>{});
+  fetch("https://formsubmit.co/ajax/hswatches7860@gmail.com", { method:"POST", headers:{"Content-Type":"application/json","Accept":"application/json"}, body: JSON.stringify({_subject:"NEW ORDER "+orderId+" - "+w.name, _captcha:"false", _template:"table", OrderID:orderId, Watch:w.name, Qty:qty, Total:"Rs "+total, Name:name, Phone:phone, Address:addr+", "+city, Payment:pay, Note:note, Date:orderObj.date}) }).then(r=>r.json()).then(d=>console.log("Email Sent",d)).catch((e)=>{console.log("Email Failed",e)});
   if(CALLMEBOT_APIKEY !== "123456"){
     let autoMsg = "NEW ORDER " + orderId + " | " + w.name + " x" + qty + " = Rs " + total + " | Name: " + name + " | Phone: " + phone + " | Address: " + addr + ", " + city + " | Payment: " + pay;
     fetch("https://api.callmebot.com/whatsapp.php?phone=923137336339&text=" + encodeURIComponent(autoMsg) + "&apikey=" + CALLMEBOT_APIKEY).catch(()=>{});
@@ -272,7 +271,7 @@ function loadAdminOrders(){
   let totalSale = all.reduce((s,o)=> s + (parseInt(o.total)||0), 0);
   document.getElementById('adminTotal').innerText = all.length;
   document.getElementById('adminSale').innerText = totalSale;
-  if(filtered.length===0){ document.getElementById('adminList').innerHTML = "<p style='text-align:center;color:#888'>No orders yet. When customer orders, it will show here. Email will also come on Gmail.</p>"; return; }
+  if(filtered.length===0){ document.getElementById('adminList').innerHTML = "<p style='text-align:center;color:#888'>No orders yet. Tumhare paas order Gmail + WhatsApp pe aayega, wahi asli record hai.</p>"; return; }
   let html = "";
   filtered.forEach((o,idx)=>{
     let realIdx = all.indexOf(o);
