@@ -263,21 +263,26 @@ function placeDirectOrder(){
   let orderId="HS"+Math.floor(1000+Math.random()*9000);
   let orderObj = {id:orderId, watch:wName, qty:qty, total:total, name:name, phone:phone, address:addr, city:city, pay:pay, note:note, date:new Date().toLocaleString('en-PK'), status:'New'};
   saveOrderToAdmin(orderObj);
+  // --- WEB3FORMS FIXED - AB EMAIL PAKKA AAYEGA ---
   let fd = new FormData();
-  fd.append('_subject', "NEW ORDER "+orderId+" - "+wName);
-  fd.append('_captcha', "false");
-  fd.append('_template', "table");
-  fd.append('OrderID', orderId);
-  fd.append('Watch', wName);
-  fd.append('Qty', qty);
-  fd.append('Total', "Rs "+total);
-  fd.append('Name', name);
-  fd.append('Phone', phone);
-  fd.append('Address', addr+", "+city);
-  fd.append('Payment', pay);
-  fd.append('Note', note);
-  fd.append('Date', orderObj.date);
-  fetch("https://formsubmit.co/hswatches7860@gmail.com", {method:"POST", body: fd, mode:"no-cors"}).then(()=>console.log("Email Sent")).catch((e)=>console.log("Email Failed",e));
+  fd.append("access_key", "f649cd27-1828-4238-aef7-2071b433e243");
+  fd.append("subject", "NEW ORDER " + orderId + " - " + wName);
+  fd.append("from_name", "H.S Watches Website");
+  fd.append("email", "hswatches7860@gmail.com");
+  fd.append("message", "NEW ORDER RECEIVED!\n\nOrder ID: " + orderId + "\nWatch: " + wName + "\nQty: " + qty + "\nTotal: Rs " + total + "\nName: " + name + "\nPhone: " + phone + "\nAddress: " + addr + ", " + city + "\nPayment: " + pay + "\nNote: " + note + "\nDate: " + orderObj.date);
+  fd.append("OrderID", orderId);
+  fd.append("Watch", wName);
+  fd.append("Qty", qty);
+  fd.append("Total", "Rs " + total);
+  fd.append("Name", name);
+  fd.append("Phone", phone);
+  fd.append("Address", addr + ", " + city);
+  fd.append("Payment", pay);
+  fd.append("Note", note);
+  fetch("https://api.web3forms.com/submit", {method:"POST", body: fd})
+  .then(res => res.json())
+  .then(data => console.log("Email Sent!", data))
+  .catch((e) => console.log("Email Failed", e));
   if(wi==="custom"){ let msg=`Hello H.S Watches! ORDER ON WHATSAPP:%0AName: ${name}%0APhone: ${phone}%0AAddress: ${addr}, ${city}%0AQty: ${qty}%0APayment: ${pay}%0ANote: ${note}`; window.open(`https://wa.me/923137336339?text=${msg}`,'_blank'); document.getElementById('orderFormBox').style.display='none'; document.getElementById('orderSuccess').style.display='block'; document.getElementById('orderIdText').innerText="Order ID: "+orderId+" | Total: Rs "+total+" | Payment: "+pay; return; }
   if(CALLMEBOT_APIKEY !== "123456"){
     let autoMsg = "NEW ORDER " + orderId + " | " + wName + " x" + qty + " = Rs " + total + " | Name: " + name + " | Phone: " + phone + " | Address: " + addr + ", " + city + " | Payment: " + pay;
