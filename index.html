@@ -201,6 +201,15 @@ function showPage(p){
   document.getElementById('adminPage').style.display = p=='admin'?'block':'none';
   document.getElementById('btnHome').classList.toggle('active',p=='home');
   document.getElementById('btnOrder').classList.toggle('active',p=='order');
+  if(p=='order'){
+    document.getElementById('orderFormBox').style.display='block';
+    document.getElementById('orderSuccess').style.display='none';
+    if(cart.length>0){
+      let cartNames = cart.map(c=>c.name+" (Rs "+c.price+")").join(" + ");
+      document.getElementById('oNote').value = "Cart: "+cartNames;
+      document.getElementById('oQty').value = cart.length;
+    }
+  }
   if(p=='admin') loadAdminOrders();
   fillOrderDropdown(); window.scrollTo(0,0);
 }
@@ -249,11 +258,29 @@ function placeDirectOrder(){
   let wName = wi==="custom" ? "Custom / WhatsApp Order" : watches[wi].name;
   let wPrice = wi==="custom" ? 0 : watches[wi].price;
   let total = wPrice*qty;
+  if(cart.length>1){
+    wName = cart.map(c=>c.name).join(" + ");
+    total = cart.reduce((s,c)=>s+parseInt(c.price),0);
+    qty = cart.length;
+  }
   let orderId="HS"+Math.floor(1000+Math.random()*9000);
   let orderObj = {id:orderId, watch:wName, qty:qty, total:total, name:name, phone:phone, address:addr, city:city, pay:pay, note:note, date:new Date().toLocaleString('en-PK'), status:'New'};
   saveOrderToAdmin(orderObj);
-  // FIXED: Email ab Custom ke liye bhi jayega - pehle bhej rahe hain, phir WhatsApp khulega
-  fetch("https://formsubmit.co/ajax/hswatches7860@gmail.com", { method:"POST", headers:{"Content-Type":"application/json","Accept":"application/json"}, body: JSON.stringify({_subject:"NEW ORDER "+orderId+" - "+wName, _captcha:"false", _template:"table", _replyto:"hswatches7860@gmail.com", OrderID:orderId, Watch:wName, Qty:qty, Total:"Rs "+total, Name:name, Phone:phone, Address:addr+", "+city, Payment:pay, Note:note, Date:orderObj.date}) }).then(r=>r.json()).then(d=>console.log("Email Sent",d)).catch((e)=>{console.log("Email Failed",e)});
+  let fd = new FormData();
+  fd.append('_subject', "NEW ORDER "+orderId+" - "+wName);
+  fd.append('_captcha', "false");
+  fd.append('_template', "table");
+  fd.append('OrderID', orderId);
+  fd.append('Watch', wName);
+  fd.append('Qty', qty);
+  fd.append('Total', "Rs "+total);
+  fd.append('Name', name);
+  fd.append('Phone', phone);
+  fd.append('Address', addr+", "+city);
+  fd.append('Payment', pay);
+  fd.append('Note', note);
+  fd.append('Date', orderObj.date);
+  fetch("https://formsubmit.co/hswatches7860@gmail.com", {method:"POST", body: fd, mode:"no-cors"}).then(()=>console.log("Email Sent")).catch((e)=>console.log("Email Failed",e));
   if(wi==="custom"){ let msg=`Hello H.S Watches! ORDER ON WHATSAPP:%0AName: ${name}%0APhone: ${phone}%0AAddress: ${addr}, ${city}%0AQty: ${qty}%0APayment: ${pay}%0ANote: ${note}`; window.open(`https://wa.me/923137336339?text=${msg}`,'_blank'); document.getElementById('orderFormBox').style.display='none'; document.getElementById('orderSuccess').style.display='block'; document.getElementById('orderIdText').innerText="Order ID: "+orderId+" | Total: Rs "+total+" | Payment: "+pay; return; }
   if(CALLMEBOT_APIKEY !== "123456"){
     let autoMsg = "NEW ORDER " + orderId + " | " + wName + " x" + qty + " = Rs " + total + " | Name: " + name + " | Phone: " + phone + " | Address: " + addr + ", " + city + " | Payment: " + pay;
