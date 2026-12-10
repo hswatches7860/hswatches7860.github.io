@@ -1,84 +1,72 @@
 [
   {
-    "name": "Cartier Tank Brown Leather Premium
-    1 year warranty",
+    "name": "Cartier Tank Brown Leather Premium - 1 year warranty",
     "oldPrice": 3999,
     "price": 1199,
-    "imgs": ["watch1b.jpg","watch1.jpg"]
+    "imgs": ["watch1b.jpg", "watch1.jpg"]
   },
   {
-    "name": "Cartier Tank Black Leather Premium
-    1 year warranty",
+    "name": "Cartier Tank Black Leather Premium - 1 year warranty",
     "oldPrice": 3999,
     "price": 1199,
     "imgs": ["w2b.jpg", "w2a.jpg"]
   },
   {
-    "name": "IK Watch Square Grey Strap Premium
-    1 year warranty",
+    "name": "IK Watch Square Grey Strap Premium - 1 year warranty",
     "oldPrice": 5999,
     "price": 1599,
     "imgs": ["w3b.jpeg", "w3c.jpeg"]
   },
   {
-    "name": "Refame Gold Silver Black Dial Premium
-    1 year warranty",
+    "name": "Refame Gold Silver Black Dial Premium - 1 year warranty",
     "oldPrice": 5999,
     "price": 1999,
     "imgs": ["w4a.jpeg", "w4b.jpeg"]
   },
   {
-    "name": "Police Silver Black Dial Premium
-    1 year warranty",
+    "name": "Police Silver Black Dial Premium - 1 year warranty",
     "oldPrice": 5999,
     "price": 1999,
     "imgs": ["w5a.jpeg", "w5b.jpeg"]
   },
   {
-    "name": "Baisheng Black Chain Grey Dial Premium
-    1 year warranty",
+    "name": "Baisheng Black Chain Grey Dial Premium - 1 year warranty",
     "oldPrice": 5999,
     "price": 1999,
     "imgs": ["w6a.jpeg", "w6b.jpeg"]
   },
   {
-    "name": "TOMI Brown Strap Brown Dial Premium
-    1 year warranty",
+    "name": "TOMI Brown Strap Brown Dial Premium - 1 year warranty",
     "oldPrice": 4999,
     "price": 1599,
     "imgs": ["w7a.jpeg", "w7b.jpeg"]
   },
   {
-    "name": "Refame Silver Chain Black Dial Premium
-    1 year warranty",
+    "name": "Refame Silver Chain Black Dial Premium - 1 year warranty",
     "oldPrice": 5999,
     "price": 1999,
     "imgs": ["w8a.jpeg", "w8b.jpeg"]
   },
   {
-    "name": "Refame Rose Gold Brown Strap Premium
-    1 year warranty",
+    "name": "Refame Rose Gold Brown Strap Premium - 1 year warranty",
     "oldPrice": 5999,
     "price": 1599,
     "imgs": ["w9a.jpeg", "w9b.jpeg"]
   },
   {
-    "name": "Positif Grey Strap Cream Dial Premium
-    1 year warranty",
+    "name": "Positif Grey Strap Cream Dial Premium - 1 year warranty",
     "oldPrice": 5999,
     "price": 1599,
     "imgs": ["w10a.jpeg", "w10b.jpeg"]
   },
   {
-    "name": "Baisheng Black Chain Blue Dial Premium
-    1 year warranty",
+    "name": "Baisheng Black Chain Blue Dial Premium - 1 year warranty",
     "oldPrice": 5999,
     "price": 1999,
     "imgs": ["w11a.jpeg", "w11b.jpeg"]
   },
   {
-    "name": "Refaye Silver Chain White Dial Premium
-    1 year warranty",
+    "name": "Refaye Silver Chain White Dial Premium - 1 year warranty",
     "oldPrice": 5999,
     "price": 1999,
     "imgs": ["w12a.jpeg", "w12b.jpeg"]
